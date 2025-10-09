@@ -5,12 +5,14 @@ import RegisterPage from './registerPage/register';
 
 function App() {
   return (
+    <>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
     </BrowserRouter>
+    </>
   );
 }
 

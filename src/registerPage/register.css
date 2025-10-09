@@ -1,0 +1,65 @@
+.register-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    width:100vw;
+    background-image: url('../assets/loginPageBackground.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;  
+}
+
+.register-container {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    width: 400px;
+    height: auto;
+    opacity: 0.95;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    width: 100%;
+    color: black;
+}
+
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;    
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  background: #fff;  
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+input[type="checkbox"]:checked {
+  background-color: #0477f2;
+  border-color: #0477f2;
+}
+
+input[type="text"]{
+    background-color: #fff;
+    color: #333;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}

@@ -1,0 +1,98 @@
+
+
+.login-page {
+  min-height: 100vh;   
+  height: 100vh;     
+  width: 100vw;       
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image: url('../assets/loginPageBackground.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+
+h2{
+    color: #333;
+    font-weight: bold;
+    margin: 18px 0px 18px 0px;
+}
+
+a{
+    color: #007BFF;
+    text-decoration: none;
+}
+
+.login-container{
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    width: 400px;
+    height: auto;
+}
+
+input {
+    background-color: #fff;
+    color: #333;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+button {
+    background-color: #0477f2;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+}
+
+p{
+    color: rgb(0, 0, 0);
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.error-message {
+    color: red;
+    font-size: 14px;
+    text-align: center;
+    margin: 0px 0px 10px 0px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:active {
+    background-color: #004494;
+}
+
+.admin-toggle {
+    background-color: transparent;
+    color: #007BFF;
+    border: none;
+    cursor: pointer;
+    margin-top: 0px;
+    font-size: 14px;
+}
+
+.adminOrUser{
+    color: #333;
+    font-weight: bold;
+    margin: 0px 0px 10px 0px;
+}
