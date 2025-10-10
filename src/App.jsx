@@ -1,4 +1,3 @@
-// Example in App.jsx
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import LoginPage from './loginPage/loginPage';
 import RegisterPage from './registerPage/register';
@@ -10,6 +9,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/loginPage" element={<LoginPage />} />
       </Routes>
     </BrowserRouter>
     </>

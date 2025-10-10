@@ -45,8 +45,8 @@ const handleLogin = async (e) => {
     <div className="login-page">
       <div className="login-container">
         <h2 className="loginTitle">Login to Event2Nite</h2>
-
-         <h3 className='adminOrUser'>{admin ? 'Event Host Login' : 'User Login'}</h3>
+        {error && <p className="error-message">{error}</p>}
+        
         {/* Form */}
         <form className="login-form" onSubmit={handleLogin}>
           <div className="form-group">
