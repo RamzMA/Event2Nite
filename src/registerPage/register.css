@@ -32,38 +32,6 @@
     color: black;
 }
 
-input[type="checkbox"] {
-  -webkit-appearance: none;
-  appearance: none;    
-  width: 18px;
-  height: 18px;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-  background: #fff;  
-  display: inline-block;
-  vertical-align: middle;
-  position: relative;
-  cursor: pointer;
-  margin-left: 10px;
-}
-
-input[type="checkbox"]:checked {
-  background-color: #0477f2;
-  border-color: #0477f2;
-}
-
-input[type="text"]{
-    background-color: #fff;
-    color: #333;
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-}
-
 .error-message {
     color: red;
     margin-bottom: 10px;
@@ -83,4 +51,42 @@ input[type="text"]{
 
 .backToLogin:hover {
     background-color: rgb(186, 182, 182);
+}
+
+input[type="checkbox"].admin {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  background: #fff; 
+  vertical-align: middle;
+  position: relative;
+  cursor: pointer;
+}
+
+input[type="checkbox"].admin:checked {
+  background-color: #0477f2;
+  border-color: #0477f2;
+}
+
+.backToLogin{
+    margin-left: 20%;
+    background-color: black;
+    color: white;
+    border-radius: 4px;
+}
+
+.google-btn {
+    background-color: white;
+    color: blue;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 10px;
+    
 }

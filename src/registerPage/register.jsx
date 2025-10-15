@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import './register.css';
+import '../loginPage/loginPage.css';
 import { useNavigate } from 'react-router-dom';
 import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
 import { app } from '../firebase.js';
@@ -66,15 +67,15 @@ function RegisterPage() {
               {error && <p className='error-message'>{error}</p>}
             <div className='form-group'>
                 <label htmlFor='email'>Email:</label>
-                <input type='email' id='email' name='email' onChange={(e) => setEmail(e.target.value)}/>
+                <input type='email' className='login-input' id='email' name='email' onChange={(e) => setEmail(e.target.value)}/>
             </div>
             <div className='form-group'>
                 <label htmlFor='password'>Password:</label>
-                <input type='password' id='password' name='password' onChange={(e) => setPassword(e.target.value)} />
+                <input type='password' className='login-input' id='password' name='password' onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className='form-group'>
                 <label htmlFor='confirmPassword'>Confirm Password:</label>
-                <input type='password' id='confirmPassword' name='confirmPassword' onChange={(e) => setConfirmPassword(e.target.value)} />
+                <input type='password' className='login-input' id='confirmPassword' name='confirmPassword' onChange={(e) => setConfirmPassword(e.target.value)} />
             </div>
             <div className='form-group admin-group'>
                 <label htmlFor='isAdmin' className='forAdmin'>Admin:</label>

@@ -42,6 +42,7 @@ const handleLogin = async (e) => {
   };
 
   return (
+    <>
     <div className="login-page">
       <div className="login-container">
         <h2 className="loginTitle">Login to Event2Nite</h2>
@@ -55,6 +56,7 @@ const handleLogin = async (e) => {
               type="email"
               id="email"
               name="email"
+              className='login-input'
               placeholder="example@example.com"
               required
               value={email}
@@ -67,6 +69,7 @@ const handleLogin = async (e) => {
             <input
               type="password"
               id="password"
+              className='login-input'
               name="password"
               placeholder="Enter your password"
               required
@@ -75,7 +78,7 @@ const handleLogin = async (e) => {
             />
           </div>
 
-          <button type="submit">Login</button>
+          <button className="login-button" type="submit">Login</button>
         </form>
 
         <p className="signup-link">
@@ -90,8 +93,21 @@ const handleLogin = async (e) => {
         <button className="admin-toggle" onClick={() => setAdminStatus(!admin)}>
           {admin ? 'Switch to User Login' : 'Switch to Event Host Login'}
         </button>
+
+          <div className="sign-in-as">
+
+          <div className="divider">
+            <span>Or sign in with</span>
+          </div>
+            <div className="social-login">
+              <button className="google-btn">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" />
+              </button>
+            </div>
+          </div>
       </div>
     </div>
+    </>
   );
 }
 

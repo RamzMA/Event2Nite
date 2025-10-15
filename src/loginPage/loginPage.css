@@ -14,15 +14,10 @@
 }
 
 
-h2{
+.loginTitle{
     color: #333;
     font-weight: bold;
     margin: 18px 0px 18px 0px;
-}
-
-a{
-    color: #007BFF;
-    text-decoration: none;
 }
 
 .login-container{
@@ -38,7 +33,7 @@ a{
     height: auto;
 }
 
-input {
+.login-input {
     background-color: #fff;
     color: #333;
     width: 100%;
@@ -50,7 +45,7 @@ input {
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
 }
 
-button {
+.login-button {
     background-color: #0477f2;
     color: white;
     border: none;
@@ -61,7 +56,7 @@ button {
     font-size: 16px;
 }
 
-p{
+.signup-link{
     color: rgb(0, 0, 0);
     font-size: 18px;
     font-weight: bold;
@@ -74,13 +69,6 @@ p{
     margin: 0px 0px 10px 0px;
 }
 
-button:hover {
-    background-color: #0056b3;
-}
-
-button:active {
-    background-color: #004494;
-}
 
 .admin-toggle {
     background-color: transparent;
@@ -95,4 +83,26 @@ button:active {
     color: #333;
     font-weight: bold;
     margin: 0px 0px 10px 0px;
+    border:none;
+    background-color: transparent;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #888;
+  margin: 20px 0;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #ccc;
+}
+.divider:not(:empty)::before {
+  margin-right: .75em;
+}
+.divider:not(:empty)::after {
+  margin-left: .75em;
 }
