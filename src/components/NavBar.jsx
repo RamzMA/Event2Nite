@@ -1,0 +1,27 @@
+import { Link } from 'react-router-dom'
+import './NavBar.css'
+
+function NavBar() {
+  return (
+    <nav className="navbar">
+      <div className="navbar-left">
+        <Link to="/" className="navbar-brand">
+          Event2Nite
+        </Link>
+        <Link to="/events" className="navbar-link">
+          Events
+        </Link>
+      </div>
+      <div className="navbar-right">
+        <Link to="/login">
+          <button className="navbar-button">Login</button>
+        </Link>
+        <Link to="/register">
+          <button className="navbar-button">Register</button>
+        </Link>
+      </div>
+    </nav>
+  )
+}
+
+export default NavBar
