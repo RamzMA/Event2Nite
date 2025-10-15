@@ -1,8 +1,9 @@
 import NavBar from './components/NavBar'
+import './HomePage.css'
 
 function HomePage() {
   return (
-    <div>
+    <div className="home-page">
       <NavBar />
       <div style={{ padding: '2rem' }}>
         <h1>Welcome to Event2Nite</h1>
