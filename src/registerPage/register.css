@@ -1,0 +1,92 @@
+.register-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    width:100vw;
+    background-image: url('../assets/loginPageBackground.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;  
+}
+
+.register-container {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    width: 400px;
+    height: auto;
+    opacity: 0.95;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    width: 100%;
+    color: black;
+}
+
+.error-message {
+    color: red;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.backToLogin {
+    background-color: white;
+    color: #333;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+.backToLogin:hover {
+    background-color: rgb(186, 182, 182);
+}
+
+input[type="checkbox"].admin {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  background: #fff; 
+  vertical-align: middle;
+  position: relative;
+  cursor: pointer;
+}
+
+input[type="checkbox"].admin:checked {
+  background-color: #0477f2;
+  border-color: #0477f2;
+}
+
+.backToLogin{
+    margin-left: 20%;
+    background-color: black;
+    color: white;
+    border-radius: 4px;
+}
+
+.google-btn {
+    background-color: white;
+    color: blue;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 10px;
+    
+}
