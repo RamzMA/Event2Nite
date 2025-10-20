@@ -1,8 +1,9 @@
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
-
-
+// --- Firebase Configuration ---
 const firebaseConfig = {
   apiKey: "AIzaSyA1Lt8HMSLJ8_TB_A8zUvWKWF07yUOiOK4",
   authDomain: "event2nite-acbbd.firebaseapp.com",
@@ -13,7 +14,18 @@ const firebaseConfig = {
   measurementId: "G-V4YGW2Q5BL"
 };
 
+// --- Initialize Firebase ---
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
 
-export { app, analytics };
+// --- Initialize Analytics (optional, only works in browsers) ---
+let analytics;
+if (typeof window !== "undefined") {
+  analytics = getAnalytics(app);
+}
+
+// --- Initialize Firestore and Auth ---
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// --- Export everything cleanly ---
+export { app, db, auth, analytics };
