@@ -1,92 +1,157 @@
+body{
+  font-family: "Neue Plak", -apple-system, "system-ui", Roboto, "Helvetica Neue", Helvetica, Tahoma, Arial, sans-serif;
+}
+
+/* Background + layout identical to login */
 .register-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    background-color: #f0f0f0;
-    width:100vw;
-    background-image: url('../assets/loginPageBackground.jpeg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;  
+  min-height: 100vh;   
+  height: 100vh;     
+  width: 100vw;       
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image: url('../assets/loginPageBackground.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
+/* Wrapper */
+.overAllDiv {
+  color: black;
+}
+
+/* Centered white box identical to login */
 .register-container {
-    background-color: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: #333;
-    width: 400px;
-    height: auto;
-    opacity: 0.95;
+  background-color: white;
+  padding: 40px;
+  border-radius: 2px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  height: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-group {
-    margin-bottom: 15px;
-    width: 100%;
-    color: black;
+/* Title aligned and matching login */
+.overAllDiv h1 {
+  margin-bottom: 10px;
+  color: black;
+  text-align: left;
 }
 
-.error-message {
-    color: red;
-    margin-bottom: 10px;
-    font-weight: bold;
+/* Form layout identical */
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
 }
 
-.backToLogin {
-    background-color: white;
-    color: #333;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 16px;
-    margin-top: 10px;
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.backToLogin:hover {
-    background-color: rgb(186, 182, 182);
+.inputLabel {
+  display: inline-block;
+  width: 100px;      
+  text-align: left; 
+  font-weight: bold;
 }
 
-input[type="checkbox"].admin {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 2px solid #ccc;
+.inputRow input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
   border-radius: 4px;
-  background: #fff; 
-  vertical-align: middle;
-  position: relative;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+  background-color: white;
+  color: black;
+}
+
+/* Register button identical to login’s login button */
+.register-button {
+  width: 100%;
+  display: inline-block;
+  background-color: black;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
   cursor: pointer;
+  font-weight: bold;
 }
 
-input[type="checkbox"].admin:checked {
-  background-color: #0477f2;
-  border-color: #0477f2;
+.register-button:hover {
+  background-color: #0059b8;
 }
 
-.backToLogin{
-    margin-left: 20%;
-    background-color: black;
-    color: white;
-    border-radius: 4px;
+/* Messages */
+.error-message {
+  color: red;
+  font-size: 14px;
+  text-align: center;
 }
 
-.google-btn {
-    background-color: white;
-    color: blue;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 4px;
-    cursor: pointer;
-    width: 100%;
-    font-size: 16px;
-    margin-top: 10px;
-    
+.success-message {
+  color: green;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Login redirect section */
+.login-redirect {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.login-redirect a {
+  color: #0477f2;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-redirect a:hover {
+  text-decoration: underline;
+}
+
+/*  Navbar */
+.navBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navBarTitle {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 10px 20px;
+}
+
+.navBarButtons {
+  margin-right: 20px;
+}
+
+.navBarButton {
+  border-radius: 0px;
+  height: 80%;
+}
+
+.navBarButton.left {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.navBarButton.right {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.navBarButton.current {
+  background-color: black;
+  color: white;
 }

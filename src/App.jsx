@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import HomePage from './HomePage'
 import LoginPage from './loginPage/loginPage'
 import RegisterPage from './registerPage/register'
+import ForgotPasswordPage from "./ForgotPasswordPage/ForgotPasswordPage.jsx";
+import ManagerPortalPage from './managerPortal/ManagerPortalPage.jsx';
 
 function App() {
   return (
@@ -10,6 +12,8 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
+        <Route path="/managerportal" element={<ManagerPortalPage />} />
       </Routes>
     </BrowserRouter>
   )
