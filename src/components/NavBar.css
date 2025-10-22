@@ -6,6 +6,7 @@
   background-color: #282c34;
   color: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
 .navbar-left {
@@ -56,4 +57,20 @@
 
 .navbar-button:hover {
   background-color: #4fa8c5;
+}
+
+/* Avoid horizontal overflow on narrow screens */
+@media (max-width: 560px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    row-gap: 0.5rem;
+  }
+  .navbar-left {
+    gap: 1rem;
+  }
+  .navbar-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
