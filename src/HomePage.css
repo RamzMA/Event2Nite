@@ -4,10 +4,13 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
 }
 
 .home-content {
   padding: 2rem;
+  flex: 1 1 auto; /* push footer to bottom when content is short */
 }
 
 .home-sections {
