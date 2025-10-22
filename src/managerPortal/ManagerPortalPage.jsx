@@ -36,8 +36,8 @@ function ManagerPortalPage() {
         const userData = userSnap.data();
 
         if (userData.isAdmin === true) {
-          console.log("✅ Admin logged in:", user.email);
-          navigate("/managerdashboard"); // You can change this to your actual admin panel route
+          console.log("Admin logged in:", user.email);
+          navigate("/managerdashboard"); 
         } else {
           setError("Access denied: This account is not an admin.");
         }
@@ -89,6 +89,13 @@ function ManagerPortalPage() {
                 Login as Manager
               </button>
             </form>
+          
+            <div className="info-note">
+              <hr className="separator"></hr>
+              <p>Note: Only users with admin privileges can access the manager dashboard.</p>
+              <p>If you believe you should have access, please contact support.</p>
+              <p>Thank you for managing with Event2Nite!</p>
+            </div>
           </div>
         </div>
       </div>

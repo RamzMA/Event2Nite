@@ -17,7 +17,7 @@ const firebaseConfig = {
 // --- Initialize Firebase ---
 const app = initializeApp(firebaseConfig);
 
-// --- Initialize Analytics (optional, only works in browsers) ---
+// --- Initialize Analytics --
 let analytics;
 if (typeof window !== "undefined") {
   analytics = getAnalytics(app);

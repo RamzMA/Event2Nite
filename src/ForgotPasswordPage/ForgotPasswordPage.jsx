@@ -32,7 +32,7 @@ function ForgotPasswordPage() {
 
   return (
     <>
-      {/* ✅ Navbar (matches login/register) */}
+      {/* Navbar */}
       <div className="navBar">
         <h2 className="navBarTitle">Event2Nite</h2>
         <div className="navBarButtons">
@@ -48,7 +48,7 @@ function ForgotPasswordPage() {
         </div>
       </div>
 
-      {/* ✅ Page content */}
+      {/*Page content */}
       <div className="forgot-page">
         <div className="overAllDiv">
           <h1>Forgot Password</h1>

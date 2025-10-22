@@ -43,7 +43,7 @@ function RegisterPage() {
 
   return (
     <>
-      {/* ✅ Navbar identical to login */}
+      {/* Navbar */}
       <div className="navBar">
         <h2 className="navBarTitle">Event2Nite</h2>
         <div className="navBarButtons">
@@ -57,7 +57,7 @@ function RegisterPage() {
         </div>
       </div>
 
-      {/* ✅ Centered container matching login */}
+      
       <div className="register-page">
         <div className="overAllDiv">
           <h1>Create an Account</h1>

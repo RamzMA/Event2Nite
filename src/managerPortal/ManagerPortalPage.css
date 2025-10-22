@@ -71,9 +71,24 @@ body {
   color: black;
 }
 
+.info-note {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #333;
+}
+
+.info-note p {
+  margin: 5px 0;
+}
+
+.separator{
+  margin-top: 5px;
+  margin-bottom: 15px;
+}
+
 /* Login button */
 .login-button {
-  width: 50%;
+  width: 100%;
   display: inline-block;
   background-color: black;
   color: white;

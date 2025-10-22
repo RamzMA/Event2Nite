@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import './loginPage.css';
 import { app } from '../firebase.js';
 import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 
 const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence);
@@ -74,6 +74,7 @@ function LoginPage() {
 
   return (
     <>
+    <div className="loginPageFull">
       {/*  Navbar (linked */}
       <div className="navBar">
         <h2 className="navBarTitle">Event2Nite</h2>
@@ -155,10 +156,14 @@ function LoginPage() {
                 <button type="button" className="social-btn google" onClick={googleLogin}>
                   Google
                 </button>
+                <button type="button" className="social-btn guestAccount" onClick={() => navigate('/loggedIn')}>
+                  Guest Account
+                </button>
               </div>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </>
   );
