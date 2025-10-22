@@ -5,3 +5,21 @@
   background-position: center;
   background-repeat: no-repeat;
 }
+
+.home-content {
+  padding: 2rem;
+}
+
+.home-sections {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* Make boxes stack on small screens */
+@media (max-width: 640px) {
+  .home-sections {
+    grid-template-columns: 1fr;
+  }
+}
