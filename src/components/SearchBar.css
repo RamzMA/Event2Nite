@@ -1,0 +1,41 @@
+/* Centered search bar that doesn't span full width */
+.searchbar-wrap {
+  margin: 1rem auto 1.5rem auto;
+  width: min(640px, 92%);
+}
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 9999px; /* pill shape */
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  backdrop-filter: blur(2px);
+}
+
+.searchbar input[type="text"] {
+  flex: 1 1 auto;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  color: #111;
+}
+
+.searchbar button {
+  border: none;
+  background: #111;
+  color: #fff;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.searchbar button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
