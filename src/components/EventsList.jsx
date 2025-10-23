@@ -1,6 +1,8 @@
 import { db } from '../firebase.js';
 import React, { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
+import './EventsList.css';
+import eventCardImage from '../assets/placeholder-image.jpg';
 
 const EventsList = () => {
     const [events, setEvents] = useState([]);
@@ -32,35 +34,40 @@ const EventsList = () => {
             ) : (
                 events.map(event => (
                     <div key={event.id} className="event-item">
-                        <h2>{event.name || event.title || 'Untitled Event'}</h2>
-                        <p>
-                            <strong>Organiser:</strong> {event.organiser || 'Unknown'}
-                        </p>
-                        {event.genre && (
+                        <div className="event-content">
+                            <h2>{event.name || event.title || 'Untitled Event'}</h2>
                             <p>
-                                <strong>Genre:</strong> {event.genre}
+                                <strong>Organiser:</strong> {event.organiser || 'Unknown'}
                             </p>
-                        )}
-                        {event.type && (
-                            <p>
-                                <strong>Type:</strong> {event.type}
-                            </p>
-                        )}
-                        {event.attendees != null && (
-                            <p>
-                                <strong>Attendees:</strong> {event.attendees}
-                            </p>
-                        )}
-                        {event.address && (
-                            <p>
-                                <strong>Address:</strong> {event.address}
-                            </p>
-                        )}
-                        {event.date && (
-                            <p>
-                                <strong>Date:</strong> {formatDate(event.date)}
-                            </p>
-                        )}
+                            {event.genre && (
+                                <p>
+                                    <strong>Genre:</strong> {event.genre}
+                                </p>
+                            )}
+                            {event.type && (
+                                <p>
+                                    <strong>Type:</strong> {event.type}
+                                </p>
+                            )}
+                            {event.attendees != null && (
+                                <p>
+                                    <strong>Attendees:</strong> {event.attendees}
+                                </p>
+                            )}
+                            {event.address && (
+                                <p>
+                                    <strong>Address:</strong> {event.address}
+                                </p>
+                            )}
+                            {event.date && (
+                                <p>
+                                    <strong>Date:</strong> {formatDate(event.date)}
+                                </p>
+                            )}
+                        </div>
+                        <div className="event-image">
+                            <img src={event.imageUrl || eventCardImage} alt={(event.name || 'Event') + ' image'} />
+                        </div>
                     </div>
                 ))
             )}
