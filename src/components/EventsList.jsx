@@ -2,6 +2,7 @@ import { db } from '../firebase.js';
 import React, { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import './EventsList.css';
+import { Link } from 'react-router-dom';
 import eventCardImage from '../assets/placeholder-image.jpg';
 
 const EventsList = () => {
@@ -67,6 +68,9 @@ const EventsList = () => {
                         </div>
                         <div className="event-image">
                             <img src={event.imageUrl || eventCardImage} alt={(event.name || 'Event') + ' image'} />
+                            <Link to={`/events/${event.id}`} className="view-link" aria-label={`View event ${event.name || event.title || ''}`}>
+                                View
+                            </Link>
                         </div>
                     </div>
                 ))

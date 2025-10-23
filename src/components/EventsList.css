@@ -41,11 +41,17 @@
 .event-content {
 	flex: 1 1 auto;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
 }
 
 .event-image {
-	flex: 0 0 140px;
-	max-width: 140px;
+	flex: 0 0 160px;
+	max-width: 160px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 .event-image img {
@@ -57,16 +63,33 @@
 	border-radius: 8px;
 }
 
+.view-link {
+	background: #4da3ff;
+	color: #0b1420;
+	text-decoration: none;
+	font-weight: 700;
+	padding: 0.55rem 0.9rem; /* slightly bigger */
+	font-size: 0.95rem;
+	border-radius: 10px;
+	display: inline-block;
+	transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.view-link:hover {
+	background: #73b8ff;
+	transform: translateY(-1px);
+}
+
 @media (max-width: 520px) {
 	.event-item {
 		align-items: flex-start;
 	}
 	.event-image {
-		flex-basis: 100px;
-		max-width: 100px;
+			flex-basis: 120px;
+			max-width: 120px;
 	}
 	.event-image img {
-		max-height: 90px;
+			max-height: 100px;
 	}
 }
 
