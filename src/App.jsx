@@ -4,6 +4,7 @@ import LoginPage from './loginPage/loginPage'
 import RegisterPage from './registerPage/register'
 import ForgotPasswordPage from "./ForgotPasswordPage/ForgotPasswordPage.jsx";
 import ManagerPortalPage from './managerPortal/ManagerPortalPage.jsx';
+import EventsListPage from './EventsListPage/EventsListPage.jsx';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
         <Route path="/managerportal" element={<ManagerPortalPage />} />
+        <Route path="/events" element={<EventsListPage />} />
       </Routes>
     </BrowserRouter>
   )

@@ -1,0 +1,11 @@
+
+.events-list-page {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.events-list-content {
+	flex: 1 1 auto;
+	padding: 2rem;
+}
