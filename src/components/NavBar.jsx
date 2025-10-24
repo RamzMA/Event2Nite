@@ -20,7 +20,7 @@ function NavBar() {
           <button className="navbar-button">Register</button>
         </Link>
         <Link to="/managerportal">
-          <button className="navbar-button">Manager Portal</button>
+          <button className="navbar-button-manager">Manager Portal</button>
         </Link>
       </div>
     </nav>
