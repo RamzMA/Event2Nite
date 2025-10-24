@@ -5,7 +5,7 @@ import './EventsList.css';
 import { Link } from 'react-router-dom';
 import eventCardImage from '../assets/placeholder-image.jpg';
 
-const EventsList = () => {
+const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -28,12 +28,44 @@ const EventsList = () => {
 
     const formatDate = (v) => v ? (typeof v?.toDate === 'function' ? v.toDate() : new Date(v)).toLocaleString() : '';
 
+    const toMs = (d) => {
+        if (!d) return Number.POSITIVE_INFINITY
+        try {
+            if (typeof d?.toDate === 'function') return d.toDate().getTime()
+            return new Date(d).getTime()
+        } catch {
+            return Number.POSITIVE_INFINITY
+        }
+    }
+
+    const normalizedCategory = String(filters?.category || 'all').toLowerCase()
+
+    const filtered = events.filter(e => {
+        if (normalizedCategory === 'all') return true
+        const g = String(e.genre || '').toLowerCase()
+        const t = String(e.type || '').toLowerCase()
+        return g === normalizedCategory || t === normalizedCategory
+    })
+
+    const sorted = [...filtered].sort((a, b) => {
+        const sort = filters?.sort || 'date-asc'
+        if (sort === 'attendees-desc' || sort === 'attendees-asc') {
+            const av = Number(a.attendees ?? -Infinity)
+            const bv = Number(b.attendees ?? -Infinity)
+            return sort === 'attendees-desc' ? (bv - av) : (av - bv)
+        }
+        // date sort
+        const am = toMs(a.date)
+        const bm = toMs(b.date)
+        return sort === 'date-desc' ? (bm - am) : (am - bm)
+    })
+
     return (
         <div className="events-list">
-            {events.length === 0 ? (
+            {sorted.length === 0 ? (
                 <div className="no-events">No events found.</div>
             ) : (
-                events.map(event => (
+                sorted.map(event => (
                     <div key={event.id} className="event-item">
                         <div className="event-content">
                             <h2>{event.name || event.title || 'Untitled Event'}</h2>

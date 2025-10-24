@@ -1,0 +1,50 @@
+.filterbar {
+	background: rgba(255,255,255,0.05);
+	border: 1px solid rgba(255,255,255,0.08);
+	border-radius: 12px;
+	padding: 0.75rem 1rem;
+	margin: 0 0 1rem 0;
+	color: #eaeaea;
+	box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+	backdrop-filter: blur(2px);
+}
+
+.filter-row {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.filter-control {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.label {
+	font-size: 0.8rem;
+	opacity: 0.9;
+}
+
+.select {
+	background: #141b24;
+	color: #f1f1f1;
+	border: 1px solid rgba(255,255,255,0.14);
+	border-radius: 10px;
+	padding: 0.5rem 0.75rem;
+}
+
+.clear-btn {
+	margin-left: auto;
+	background: #374151;
+	color: #e5e7eb;
+	border: 1px solid rgba(255,255,255,0.14);
+	padding: 0.5rem 0.8rem;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.clear-btn:hover {
+	background: #4b5563;
+}
