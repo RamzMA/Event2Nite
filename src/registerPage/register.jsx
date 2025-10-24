@@ -3,6 +3,7 @@ import "./register.css";
 import { app } from "../firebase";
 import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
 import { useNavigate, Link } from "react-router-dom";
+import NavBar from "../components/NavBar";
 
 const auth = getAuth(app);
 
@@ -43,19 +44,7 @@ function RegisterPage() {
 
   return (
     <>
-      {/* Navbar */}
-      <div className="navBar">
-        <h2 className="navBarTitle">Event2Nite</h2>
-        <div className="navBarButtons">
-          <button className="navBarButton current">Sign Up</button>
-          <button className="navBarButton left">
-            <Link to="/login">Sign In</Link>
-          </button>
-          <button className="navBarButton right">
-            <Link to="/managerportal">Manager Portal</Link>
-          </button>
-        </div>
-      </div>
+      <NavBar />
 
       
       <div className="register-page">

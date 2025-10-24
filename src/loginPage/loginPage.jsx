@@ -3,6 +3,7 @@ import './loginPage.css';
 import { app } from '../firebase.js';
 import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
+import NavBar from '../components/NavBar';
 
 const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence);
@@ -74,22 +75,8 @@ function LoginPage() {
 
   return (
     <>
+    <NavBar />
     <div className="loginPageFull">
-      {/*  Navbar (linked */}
-      <div className="navBar">
-        <h2 className="navBarTitle">Event2Nite</h2>
-        <div className="navBarButtons">
-          <button className="navBarButton left">
-            <Link to="/register">Sign Up</Link>
-          </button>
-          <button className="navBarButton current">
-            <Link to="/login">Sign In</Link>
-          </button>
-          <button className="navBarButton right">
-            <Link to="/managerportal">Manager Portal</Link>
-          </button>
-        </div>
-      </div>
 
       {/*  Login content */}
       <div className="login-page">
