@@ -8,6 +8,9 @@ function NavBar() {
         <Link to="/" className="navbar-brand">
           Event2Nite
         </Link>
+        <Link to="/search" className="navbar-link">
+        Search
+        </Link>
         <Link to="/events" className="navbar-link">
           Events
         </Link>

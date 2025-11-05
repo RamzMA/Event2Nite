@@ -2,11 +2,15 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import HomePage from './HomePage'
 import LoginPage from './loginPage/loginPage'
 import RegisterPage from './registerPage/register'
+<<<<<<< HEAD
 import ForgotPasswordPage from "./ForgotPasswordPage/ForgotPasswordPage.jsx";
 import ManagerPortalPage from './managerPortal/ManagerPortalPage.jsx';
 import EventsListPage from './EventsListPage/EventsListPage.jsx';
 import DetailsPage from './eventDetails/detailsPage'
 import EventCreationPage from './eventCreationPage/eventCreationPage'
+=======
+import SearchPage from './searchPage/searchPage'
+>>>>>>> origin/5-search-page
 
 function App() {
   return (
@@ -15,11 +19,15 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+<<<<<<< HEAD
         <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
         <Route path="/managerportal" element={<ManagerPortalPage />} />
         <Route path="/events" element={<EventsListPage />} />
         <Route path="/details/:eventId" element={<DetailsPage />} />
         <Route path="/create-event" element={<EventCreationPage />} />
+=======
+        <Route path="/search" element={<SearchPage />} />
+>>>>>>> origin/5-search-page
       </Routes>
     </BrowserRouter>
   )
