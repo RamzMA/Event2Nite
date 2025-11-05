@@ -100,7 +100,7 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
                         </div>
                         <div className="event-image">
                             <img src={event.imageUrl || eventCardImage} alt={(event.name || 'Event') + ' image'} />
-                            <Link to={`/events/${event.id}`} className="view-link" aria-label={`View event ${event.name || event.title || ''}`}>
+                            <Link to={`/details/${event.id}`} className="view-link" aria-label={`View event ${event.name || event.title || ''}`}>
                                 View
                             </Link>
                         </div>
