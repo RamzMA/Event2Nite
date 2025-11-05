@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function EventCreationPage() {
   const [eventData, setEventData] = useState({
@@ -380,7 +381,7 @@ export default function EventCreationPage() {
           }}></div>
         </div>
 
-        <button
+        <Link to ="/"
           onClick={() => console.log('Navigate back')}
           style={{
             backgroundColor: 'transparent',
@@ -392,7 +393,7 @@ export default function EventCreationPage() {
           }}
         >
           Back to Dashboard
-        </button>
+        </Link>
       </div>
     </div>
   );
