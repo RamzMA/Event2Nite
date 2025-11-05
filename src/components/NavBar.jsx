@@ -22,6 +22,13 @@ function NavBar() {
         <Link to="/managerportal">
           <button className="navbar-button-manager">Manager Portal</button>
         </Link>
+        {/**
+         * Placeholder for event creation page link, remeber to delete, push main branch after testing
+         */}
+
+        <Link to="/create-event">
+          <button className="navbar-button">placeHolderEvent</button>
+        </Link>
       </div>
     </nav>
   )
