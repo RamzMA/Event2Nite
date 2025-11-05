@@ -19,6 +19,12 @@ function NavBar() {
         <Link to="/register">
           <button className="navbar-button">Register</button>
         </Link>
+        {/**
+         * Placeholder for event creation page link, remeber to delete, push main branch after testing
+         */}
+        <Link to="/create-event">
+          <button className="navbar-button">placeHolderEvent</button>
+        </Link>
       </div>
     </nav>
   )
