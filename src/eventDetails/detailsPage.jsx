@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
 import './detailsPage.css';
-import { useNavigate, useParams } from 'react-router-dom';
-import { getAuth } from 'firebase/auth';
+import { useParams } from 'react-router-dom';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { app } from '../firebase.js';
 import NavBar from '../components/NavBar'; 
 import dividerImage from '../assets/divider.png';
 
-const auth = getAuth(app);
 const db = getFirestore(app);
 
 function DetailsPage() {
@@ -21,10 +19,13 @@ function DetailsPage() {
     genre: "",
     information: ""
   });
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   
   useEffect(() => {
   if (!eventId) {
     console.warn("⚠️ No eventId in URL params");
+    setLoading(false);
     return;
   }
 
@@ -38,12 +39,35 @@ function DetailsPage() {
       console.log("📄 Snapshot exists?", snap.exists());
 
       if (snap.exists()) {
-        console.log("✅ Event found:", snap.data());
+        const data = snap.data();
+        console.log("✅ Event found:", data);
+        // Map Firestore fields to our UI model
+        const jsDate = data?.date?.toDate ? data.date.toDate() : null;
+        const formattedDate = jsDate
+          ? jsDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+          : "";
+        const formattedTime = jsDate
+          ? jsDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+          : "";
+
+        setEventData({
+          name: data?.name ?? "",
+          date: formattedDate,
+          time: formattedTime,
+          location: data?.address ?? data?.location ?? "",
+          organiser: data?.organiser ?? "",
+          genre: data?.genre ?? "",
+          information: data?.description ?? data?.type ?? ""
+        });
+        setNotFound(false);
       } else {
         console.warn("❌ No such event:", eventId);
+        setNotFound(true);
       }
     } catch (err) {
       console.error("🔥 Firestore error:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -54,6 +78,10 @@ function DetailsPage() {
     <div className="details-page">
       <NavBar />
       <div className="details">
+        {loading && <p>Loading event…</p>}
+        {!loading && notFound && <p>Event not found.</p>}
+        {!loading && !notFound && (
+        <>
         <h2 className="name">
           {eventData.name}
         </h2>
@@ -69,6 +97,8 @@ function DetailsPage() {
         <p>{eventData.information}</p>
         <img src={dividerImage} alt="divider"/>
         <button>Attend Event</button>
+        </>
+        )}
       </div>
     </div>
   );
