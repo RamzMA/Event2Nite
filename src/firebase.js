@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
-import { getAuth } from "firebase/auth";
+import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 // --- Firebase Configuration ---
@@ -26,6 +26,11 @@ if (typeof window !== "undefined") {
 // --- Initialize Firestore and Auth ---
 const db = getFirestore(app);
 const auth = getAuth(app);
+
+
+setPersistence(auth, browserLocalPersistence).catch(() => {
+  console.error("Failed to set auth persistence");
+});
 
 // --- Export everything cleanly ---
 export { app, db, auth, analytics };

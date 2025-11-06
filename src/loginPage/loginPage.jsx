@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import './loginPage.css';
-import { app } from '../firebase.js';
-import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { useNavigate, Link, Navigate } from 'react-router-dom';
+import { auth } from '../firebase.js';
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useNavigate, Link } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 
-const auth = getAuth(app);
-setPersistence(auth, browserLocalPersistence);
+// Auth persistence is configured globally in firebase.js
 
 function LoginPage() {
   const navigate = useNavigate(); 
@@ -35,7 +34,7 @@ function LoginPage() {
       const user = result.user;
 
       console.log('Google user logged in:', user);
-      navigate('/loggedIn');
+  navigate('/');
     } catch (error) {
       console.error('Google login error:', error);
       setError('Google sign-in failed. Please try again.');
@@ -62,7 +61,7 @@ function LoginPage() {
         localStorage.removeItem('rememberedPassword');
       }
 
-      navigate('/loggedIn');
+  navigate('/');
     } catch (err) {
       console.error('Login error:', err);
       if (err.code === 'auth/invalid-credential') {
