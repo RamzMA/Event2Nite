@@ -1,7 +1,20 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './NavBar.css'
+import { useAuth } from '../auth/AuthContext'
 
 function NavBar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/');
+    } catch (e) {
+      // Optionally surface error
+      console.error('Logout failed', e);
+    }
+  };
   return (
     <nav className="navbar">
       <div className="navbar-left">
@@ -16,22 +29,21 @@ function NavBar() {
         </Link>
       </div>
       <div className="navbar-right">
-        <Link to="/login">
-          <button className="navbar-button">Login</button>
-        </Link>
-        <Link to="/register">
-          <button className="navbar-button">Register</button>
-        </Link>
-        <Link to="/managerportal">
-          <button className="navbar-button-manager">Manager Portal</button>
-        </Link>
-        {/**
-         * Placeholder for event creation page link, remeber to delete, push main branch after testing
-         */}
-
-        <Link to="/create-event">
-          <button className="navbar-button">placeHolderEvent</button>
-        </Link>
+        {!user ? (
+          <>
+            <Link to="/login">
+              <button className="navbar-button">Login</button>
+            </Link>
+            <Link to="/register">
+              <button className="navbar-button">Register</button>
+            </Link>
+            <Link to="/managerportal">
+              <button className="navbar-button-manager">Manager Portal</button>
+            </Link>
+          </>
+        ) : (
+          <button className="navbar-button" onClick={handleLogout}>Logout</button>
+        )}
       </div>
     </nav>
   )
