@@ -70,14 +70,29 @@ function ManagerEvents() {
         <div className="grid">
           {events.map((e) => {
             const when = toDate(e.date);
+            let status = 'pending';
+            if (e.permitted === true) {
+              status = 'allowed';
+            } else if (e.permitted === false) {
+              status = 'denied';
+            }
+            
             return (
               <div key={e.id} className="event-card">
-                <h2 className="title">{e.name || "(Untitled Event)"}</h2>
-                <div className="meta">
-                  {when ? when.toLocaleString() : "No date set"}
+                <div className="title-row">
+                  <h2 className="title">{e.name || "(Untitled Event)"}</h2>
+                  <span className={`status-indicator status-${status}`} title={status}></span>
+                </div>
+
+
+                <div className="meta">{when ? when.toLocaleString() : "No date set"}
                   {e.address ? ` • ${e.address}` : ""}
                 </div>
                 {e.description && <p className="desc">{e.description}</p>}
+
+                <button className="btn btn-secondary" onClick={() => navigate(`/manage-event/${e.id}`)}>
+                  Edit event
+                </button>
               </div>
             );
           })}
