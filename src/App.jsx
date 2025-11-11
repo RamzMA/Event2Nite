@@ -10,6 +10,7 @@ import EventCreationPage from './eventCreationPage/eventCreationPage'
 import SearchPage from './searchPage/searchPage'
 import ManagerEvents from './managerEvents/managerEvents.jsx';
 
+
 function App() {
   return (
     <BrowserRouter>
