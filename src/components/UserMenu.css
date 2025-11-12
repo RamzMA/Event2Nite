@@ -51,8 +51,7 @@
   z-index: 1000;
 }
 
-.user-menu:hover .menu,
-.user-menu:focus-within .menu {
+.user-menu.open .menu {
   display: block;
 }
 
