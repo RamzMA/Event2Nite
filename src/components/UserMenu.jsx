@@ -28,7 +28,6 @@ export default function UserMenu({ user, onLogout }) {
 
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    // Small delay to allow cursor to cross any gap comfortably
     closeTimer.current = setTimeout(() => setOpen(false), 200);
   };
 

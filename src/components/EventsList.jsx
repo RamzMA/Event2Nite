@@ -54,7 +54,6 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
             const bv = Number(b.attendees ?? -Infinity)
             return sort === 'attendees-desc' ? (bv - av) : (av - bv)
         }
-        // date sort
         const am = toMs(a.date)
         const bm = toMs(b.date)
         return sort === 'date-desc' ? (bm - am) : (am - bm)

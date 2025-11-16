@@ -12,7 +12,6 @@ function NavBar() {
       await logout();
       navigate('/');
     } catch (e) {
-      // Optionally surface error
       console.error('Logout failed', e);
     }
   };
