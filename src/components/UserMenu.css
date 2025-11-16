@@ -1,0 +1,80 @@
+.user-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.user-menu .avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--avatar-border, #ddd);
+  background: var(--avatar-bg, #f3f4f6);
+  color: var(--avatar-fg, #111827);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  padding: 0;
+  overflow: hidden;
+}
+
+.user-menu .avatar:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  background: #e5e7eb;
+}
+
+.user-menu .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.user-menu .avatar-initials {
+  font-size: 0.95rem;
+}
+
+.user-menu .menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  padding: 8px;
+  min-width: 160px;
+  display: none;
+  z-index: 1000;
+}
+
+.user-menu.open .menu {
+  display: block;
+}
+
+.user-menu .menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #111827;
+  font-size: 0.95rem;
+}
+
+.user-menu .menu-item:hover {
+  background: #f3f4f6;
+}
+
+.user-menu .menu-item.critical {
+  color: #b91c1c;
+}
+
+.user-menu .menu-item.critical:hover {
+  background: #fee2e2;
+}

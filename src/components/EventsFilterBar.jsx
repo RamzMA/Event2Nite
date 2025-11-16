@@ -1,12 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import './EventsFilterBar.css'
 
-/*
-Props:
-- value: { sort: 'attendees-desc'|'attendees-asc'|'date-asc'|'date-desc', category: string }
-- onChange: (next) => void
-- categories?: string[] optional list of categories to show
-*/
 export default function EventsFilterBar({ value, onChange, categories }) {
 	const [local, setLocal] = useState({ sort: 'date-asc', category: 'all' })
 

@@ -1,4 +1,3 @@
-/* Styles shared by both FeaturedEvents and NewestEvents boxes */
 .section-box {
   background: rgba(255, 255, 255, 0.9);
   border-radius: 12px;
@@ -6,11 +5,11 @@
   min-height: 120px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(2px);
-  color: #000; /* Ensure text in boxes is black for readability */
+  color: #000;
 }
 
 .section-title {
   margin: 0 0 0.5rem 0;
   font-size: 1.1rem;
-  color: #000; /* Explicitly set heading to black */
+  color: #000;
 }

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import './NavBar.css'
 import { useAuth } from '../auth/AuthContext'
+import UserMenu from './UserMenu'
 
 function NavBar() {
   const { user, logout } = useAuth();
@@ -11,7 +12,6 @@ function NavBar() {
       await logout();
       navigate('/');
     } catch (e) {
-      // Optionally surface error
       console.error('Logout failed', e);
     }
   };
@@ -29,7 +29,7 @@ function NavBar() {
         </Link>
       </div>
       <div className="navbar-right">
-        {!user ? (
+        {!user && (
           <>
             <Link to="/login">
               <button className="navbar-button">Login</button>
@@ -41,8 +41,10 @@ function NavBar() {
               <button className="navbar-button-manager">Manager Portal</button>
             </Link>
           </>
-        ) : (
-          <button className="navbar-button" onClick={handleLogout}>Logout</button>
+        )}
+
+        {user && (
+          <UserMenu user={user} onLogout={handleLogout} />
         )}
       </div>
     </nav>

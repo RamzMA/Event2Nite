@@ -10,7 +10,7 @@
 
 .home-content {
   padding: 2rem;
-  flex: 1 1 auto; /* push footer to bottom when content is short */
+  flex: 1 1 auto;
 }
 
 .home-sections {
@@ -20,7 +20,6 @@
   gap: 1rem;
 }
 
-/* Make boxes stack on small screens */
 @media (max-width: 640px) {
   .home-sections {
     grid-template-columns: 1fr;
