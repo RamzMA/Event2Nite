@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getFirestore, doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 import './UserMenu.css';
 
 function getInitials(user) {
@@ -16,7 +18,10 @@ export default function UserMenu({ user, onLogout }) {
   const navigate = useNavigate();
   const initials = useMemo(() => getInitials(user), [user]);
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const closeTimer = useRef(null);
+  const db = getFirestore();
+  const auth = getAuth();
 
   const openMenu = () => {
     if (closeTimer.current) {
@@ -34,6 +39,19 @@ export default function UserMenu({ user, onLogout }) {
   useEffect(() => () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      const q = query(collection(db, 'adminPriv'), where('email', '==', user.email));
+      getDocs(q).then((querySnapshot) => {
+        setIsAdmin(!querySnapshot.empty);
+      }).catch((error) => {
+        setIsAdmin(false);
+      });
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user, db]);
 
   const goMyEvents = () => navigate('/events');
 
@@ -60,6 +78,7 @@ export default function UserMenu({ user, onLogout }) {
       </button>
       <div className="menu" role="menu">
         <button className="menu-item" onClick={goMyEvents}>My Events</button>
+        {isAdmin && <button className="menu-item" onClick={() => navigate('/admin')}>Admin Panel</button>}
         <button className="menu-item critical" onClick={onLogout}>Logout</button>
       </div>
     </div>
