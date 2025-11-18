@@ -110,7 +110,6 @@ function EventsApproval() {
 
     return (
         <div className="events-approval">
-            <h2>Events Approval</h2>
             {recentAction && (
                 <div className="undo-message">
                     {recentAction.type === 'approve' ? 'Approved' : 'Denied'} "{recentAction.data.name || 'Event'}". <button className="btn-undo" onClick={handleUndo}>Undo</button>
