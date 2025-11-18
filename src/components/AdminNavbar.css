@@ -1,0 +1,26 @@
+.admin-navbar {
+  padding: 0.5rem 1rem;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-shrink: 0;
+  height:50px;
+}
+
+.admin-navbar button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  cursor: pointer;
+  border-radius: 4px;
+  height: fit-content;
+  color: black;
+}
+
+.admin-navbar button.active {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+}

@@ -8,22 +8,28 @@ function EventsApproval() {
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [modalType, setModalType] = useState(null); // 'approve' or 'deny'
+    const [modalType, setModalType] = useState(null);
     const [selectedEventId, setSelectedEventId] = useState(null);
     const [hasVisited, setHasVisited] = useState(false);
-    const [recentDenied, setRecentDenied] = useState(null);
+    const [recentAction, setRecentAction] = useState(null);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [selectedDetailsEvent, setSelectedDetailsEvent] = useState(null);
     const navigate = useNavigate();
 
     const handleApprove = async (eventId) => {
-        try {
-            const eventRef = doc(db, 'events', eventId);
-            await updateDoc(eventRef, { permitted: true });
-            setEvents(events.filter(event => event.id !== eventId));
-        } catch (error) {
-            console.error('Error approving event:', error);
-        }
+        const event = events.find(e => e.id === eventId);
+        if (!event) return;
+        setEvents(events.filter(event => event.id !== eventId));
+        const timeoutId = setTimeout(async () => {
+            try {
+                const eventRef = doc(db, 'events', eventId);
+                await updateDoc(eventRef, { permitted: true });
+                setRecentAction(null);
+            } catch (error) {
+                console.error('Error approving event:', error);
+            }
+        }, 5000);
+        setRecentAction({ type: 'approve', id: eventId, data: event, timeoutId });
     };
 
     const handleDeny = async (eventId) => {
@@ -34,12 +40,12 @@ function EventsApproval() {
             try {
                 const eventRef = doc(db, 'events', eventId);
                 await deleteDoc(eventRef);
-                setRecentDenied(null);
+                setRecentAction(null);
             } catch (error) {
                 console.error('Error deleting event:', error);
             }
         }, 5000);
-        setRecentDenied({ id: eventId, data: event, timeoutId });
+        setRecentAction({ type: 'deny', id: eventId, data: event, timeoutId });
     };
 
     const confirmApprove = (eventId) => {
@@ -74,10 +80,10 @@ function EventsApproval() {
     };
 
     const handleUndo = () => {
-        if (recentDenied) {
-            clearTimeout(recentDenied.timeoutId);
-            setEvents([...events, recentDenied.data]);
-            setRecentDenied(null);
+        if (recentAction) {
+            clearTimeout(recentAction.timeoutId);
+            setEvents([...events, recentAction.data]);
+            setRecentAction(null);
         }
     };
 
@@ -105,12 +111,12 @@ function EventsApproval() {
     return (
         <div className="events-approval">
             <h2>Events Approval</h2>
-            {recentDenied && (
+            {recentAction && (
                 <div className="undo-message">
-                    Denied "{recentDenied.data.name || 'Event'}". <button className="btn-undo" onClick={handleUndo}>Undo</button>
+                    {recentAction.type === 'approve' ? 'Approved' : 'Denied'} "{recentAction.data.name || 'Event'}". <button className="btn-undo" onClick={handleUndo}>Undo</button>
                 </div>
             )}
-            {events.length === 0 && !recentDenied ? (
+            {events.length === 0 && !recentAction ? (
                 <p>No events pending approval.</p>
             ) : (
                 <div className="events-list-admin">
@@ -132,7 +138,7 @@ function EventsApproval() {
             {showModal && (
                 <div className="modal-overlay">
                     <div className="modal">
-                        <p>{modalType === 'approve' ? 'Are you sure you want to approve this event?' : 'Are you sure you want to deny this event? This is a destructive action and cannot be undone.'}</p>
+                        <p>{modalType === 'approve' ? 'Are you sure you want to approve this event? You can undo within 5 seconds.' : 'Are you sure you want to deny this event? This will delete the event, but you can undo within 5 seconds.'}</p>
                         <div className="modal-actions">
                             <button className="btn-confirm" onClick={handleConfirm}>Yes</button>
                             <button className="btn-cancel" onClick={handleCancel}>No</button>
