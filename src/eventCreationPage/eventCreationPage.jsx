@@ -1,7 +1,16 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { db, auth } from '../firebase';
+import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
 
 export default function EventCreationPage() {
+  const [searchParams] = useSearchParams();
+  const eventId = searchParams.get('id');
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  
   const [eventData, setEventData] = useState({
     title: '',
     description: '',
@@ -14,6 +23,72 @@ export default function EventCreationPage() {
   const [imagePreview, setImagePreview] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Check authentication
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        navigate("/login");
+        return;
+      }
+      setCurrentUser(user);
+    });
+
+    return () => unsubAuth();
+  }, [navigate]);
+
+  // Load event data if editing
+  useEffect(() => {
+    if (eventId && currentUser) {
+      setIsEditMode(true);
+      loadEventData(eventId);
+    }
+  }, [eventId, currentUser]);
+
+  const loadEventData = async (id) => {
+    try {
+      setLoading(true);
+      const eventDoc = await getDoc(doc(db, 'events', id));
+      
+      if (eventDoc.exists()) {
+        const data = eventDoc.data();
+        
+        // Check if current user is the owner
+        if (data.managerId !== currentUser.uid) {
+          setErrorMessage('You do not have permission to edit this event');
+          setTimeout(() => navigate('/manager-events'), 2000);
+          return;
+        }
+
+        // Convert Firestore timestamp to date/time format
+        const eventDate = data.date?.toDate ? data.date.toDate() : new Date(data.date);
+        const dateStr = eventDate.toISOString().split('T')[0];
+        const timeStr = eventDate.toTimeString().slice(0, 5);
+
+        setEventData({
+          title: data.name || '',
+          description: data.description || '',
+          date: dateStr,
+          time: timeStr,
+          location: data.address || '',
+          capacity: data.capacity || ''
+        });
+
+        if (data.imageUrl) {
+          setImagePreview(data.imageUrl);
+        }
+      } else {
+        setErrorMessage('Event not found');
+        setTimeout(() => navigate('/manager-events'), 2000);
+      }
+    } catch (error) {
+      console.error('Error loading event:', error);
+      setErrorMessage('Failed to load event data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -49,7 +124,7 @@ export default function EventCreationPage() {
     setImagePreview(null);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setErrorMessage('');
     setSuccessMessage('');
 
@@ -59,25 +134,49 @@ export default function EventCreationPage() {
       return;
     }
 
-    // Success simulation
-    setSuccessMessage('Event created successfully!');
-    console.log('Event data:', eventData);
-    console.log('Image file:', imageFile);
-    
-    // Reset after 2 seconds
-    setTimeout(() => {
-      setEventData({
-        title: '',
-        description: '',
-        date: '',
-        time: '',
-        location: '',
-        capacity: ''
-      });
-      setImageFile(null);
-      setImagePreview(null);
-      setSuccessMessage('');
-    }, 2000);
+    if (!currentUser) {
+      setErrorMessage('You must be logged in to create/edit events');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Combine date and time into a single Date object
+      const dateTime = new Date(`${eventData.date}T${eventData.time}`);
+
+      const eventPayload = {
+        name: eventData.title,
+        description: eventData.description,
+        date: dateTime,
+        address: eventData.location,
+        capacity: eventData.capacity ? parseInt(eventData.capacity) : null,
+        managerId: currentUser.uid,
+        managerEmail: currentUser.email,
+        permitted: null, // Set to null for pending approval
+        updatedAt: serverTimestamp()
+      };
+
+      if (isEditMode && eventId) {
+        // Update existing event
+        await updateDoc(doc(db, 'events', eventId), eventPayload);
+        setSuccessMessage('Event updated successfully!');
+      } else {
+        // Create new event
+        eventPayload.createdAt = serverTimestamp();
+        await addDoc(collection(db, 'events'), eventPayload);
+        setSuccessMessage('Event created successfully!');
+      }
+      
+      // Redirect after 1.5 seconds
+      setTimeout(() => {
+        navigate('/manager-events');
+      }, 1500);
+    } catch (error) {
+      console.error('Error saving event:', error);
+      setErrorMessage(error.message || 'Failed to save event');
+      setLoading(false);
+    }
   };
 
   return (
@@ -110,7 +209,18 @@ export default function EventCreationPage() {
           fontWeight: 'bold',
           margin: '0 0 24px 0',
           fontSize: '28px'
-        }}>Create New Event</h1>
+        }}>{isEditMode ? 'Edit Event' : 'Create New Event'}</h1>
+
+        {loading && (
+          <div style={{
+            color: '#007BFF',
+            fontSize: '14px',
+            textAlign: 'center',
+            margin: '0 0 10px 0'
+          }}>
+            Loading...
+          </div>
+        )}
 
         {errorMessage && (
           <div style={{
@@ -342,19 +452,20 @@ export default function EventCreationPage() {
 
           <button
             onClick={handleSubmit}
+            disabled={loading}
             style={{
-              backgroundColor: '#0477f2',
+              backgroundColor: loading ? '#ccc' : '#0477f2',
               color: 'white',
               border: 'none',
               padding: '10px 15px',
               borderRadius: '4px',
-              cursor: 'pointer',
+              cursor: loading ? 'not-allowed' : 'pointer',
               width: '100%',
               fontSize: '16px',
               marginTop: '10px'
             }}
           >
-            Create Event
+            {loading ? 'Saving...' : (isEditMode ? 'Update Event' : 'Create Event')}
           </button>
         </div>
 
@@ -381,8 +492,7 @@ export default function EventCreationPage() {
           }}></div>
         </div>
 
-        <Link to ="/"
-          onClick={() => console.log('Navigate back')}
+        <Link to ="/manager-events"
           style={{
             backgroundColor: 'transparent',
             color: '#007BFF',
@@ -392,7 +502,7 @@ export default function EventCreationPage() {
             padding: '5px'
           }}
         >
-          Back to Dashboard
+          Back to My Events
         </Link>
       </div>
     </div>

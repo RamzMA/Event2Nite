@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./ManagerPortalPage.css";
 import { app, db } from "../firebase";
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getDoc, doc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
@@ -24,6 +24,9 @@ function ManagerPortalPage() {
         return;
       }
 
+      // Set persistence to LOCAL (stays logged in even after browser close)
+      await setPersistence(auth, browserLocalPersistence);
+
       // Sign in
       const userCredentials = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredentials.user;
@@ -37,7 +40,7 @@ function ManagerPortalPage() {
 
         if (userData.isAdmin === true) {
           console.log("Admin logged in:", user.email);
-          navigate("/managerdashboard"); 
+          navigate("/"); 
         } else {
           setError("Access denied: This account is not an admin.");
         }

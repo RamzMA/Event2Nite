@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import "./managerEvents.css";
 
-import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
-import { db } from "../firebase";
+import { collection, onSnapshot, orderBy, query, deleteDoc, doc, where } from "firebase/firestore";
+import { db, auth } from "../firebase";
+import { onAuthStateChanged } from "firebase/auth";
 
 /* Helper: convert Firestore Timestamp or other values to JS Date */
 function toDate(val) {
@@ -15,14 +16,39 @@ function toDate(val) {
 
 /* ManagerEvents component: list and manage events */
 function ManagerEvents() {
-  // Local state: events list, loading flag, and error message
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
   const navigate = useNavigate();
   
   useEffect(() => {
-    const q = query(collection(db, "events"), orderBy("date", "desc"));
+    // Check authentication and manager status
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        // Not logged in, redirect to login
+        navigate("/login");
+        return;
+      }
+
+      // Check if user is a manager (you may need to check user role in Firestore)
+      // For now, we'll just check if they're authenticated
+      setCurrentUser(user);
+    });
+
+    return () => unsubAuth();
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+
+    // Query events created by this manager only
+    const q = query(
+      collection(db, "events"),
+      where("managerId", "==", currentUser.uid),
+      orderBy("date", "desc")
+    );
+    
     const unsub = onSnapshot(
       q,
       (snap) => {
@@ -36,7 +62,24 @@ function ManagerEvents() {
       }
     );
     return () => unsub();
-  }, []);
+  }, [currentUser]);
+
+  // Delete event handler
+  const handleDelete = async (eventId, eventName) => {
+    if (window.confirm(`Are you sure you want to delete "${eventName}"? This action cannot be undone.`)) {
+      try {
+        await deleteDoc(doc(db, "events", eventId));
+        // Event will be automatically removed from UI via onSnapshot
+      } catch (error) {
+        setErr(error.message || "Failed to delete event.");
+      }
+    }
+  };
+
+  // Don't render anything while checking auth
+  if (!currentUser) {
+    return null;
+  }
 
   /* Render: navigation, header + create button, status messages, and grid of event cards */
   return (
@@ -79,20 +122,32 @@ function ManagerEvents() {
             
             return (
               <div key={e.id} className="event-card">
-                <div className="title-row">
-                  <h2 className="title">{e.name || "(Untitled Event)"}</h2>
-                  <span className={`status-indicator status-${status}`} title={status}></span>
+                <div className="card-content">
+                  <div className="title-row">
+                    <h2 className="title">{e.name || "(Untitled Event)"}</h2>
+                    <span className={`status-indicator status-${status}`} title={status}></span>
+                  </div>
+
+                  <div className="meta">{when ? when.toLocaleString() : "No date set"}
+                    {e.address ? ` • ${e.address}` : ""}
+                  </div>
+                  {e.description && <p className="desc">{e.description}</p>}
                 </div>
 
-
-                <div className="meta">{when ? when.toLocaleString() : "No date set"}
-                  {e.address ? ` • ${e.address}` : ""}
+                <div className="card-actions">
+                  <button 
+                    className="btn btn-edit" 
+                    onClick={() => navigate(`/create-event?id=${e.id}`)}
+                  >
+                    Edit
+                  </button>
+                  <button 
+                    className="btn btn-delete" 
+                    onClick={() => handleDelete(e.id, e.name)}
+                  >
+                    Delete
+                  </button>
                 </div>
-                {e.description && <p className="desc">{e.description}</p>}
-
-                <button className="btn btn-secondary" onClick={() => navigate(`/manage-event/${e.id}`)}>
-                  Edit event
-                </button>
               </div>
             );
           })}
