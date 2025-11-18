@@ -10,7 +10,7 @@ function EventsApproval() {
     const [showModal, setShowModal] = useState(false);
     const [modalType, setModalType] = useState(null);
     const [selectedEventId, setSelectedEventId] = useState(null);
-    const [hasVisited, setHasVisited] = useState(false);
+    const [visitedEvents, setVisitedEvents] = useState([]);
     const [recentAction, setRecentAction] = useState(null);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [selectedDetailsEvent, setSelectedDetailsEvent] = useState(null);
@@ -126,9 +126,15 @@ function EventsApproval() {
                                 <p>{event.description || 'No Description'}</p>
                             </div>
                             <div className="event-actions">
-                                <button className="btn-visit" onClick={() => { setHasVisited(true); setSelectedDetailsEvent(event); setShowDetailsModal(true); }}>Visit</button>
-                                <button className="btn-approve" onClick={() => confirmApprove(event.id)} disabled={!hasVisited}>Approve</button>
-                                <button className="btn-deny" onClick={() => confirmDeny(event.id)} disabled={!hasVisited}>Deny</button>
+                                <button className="btn-visit" onClick={() => { 
+                                    if (!visitedEvents.includes(event.id)) {
+                                        setVisitedEvents([...visitedEvents, event.id]);
+                                    }
+                                    setSelectedDetailsEvent(event); 
+                                    setShowDetailsModal(true); 
+                                }}>Visit</button>
+                                <button className="btn-approve" onClick={() => confirmApprove(event.id)} disabled={!visitedEvents.includes(event.id)}>Approve</button>
+                                <button className="btn-deny" onClick={() => confirmDeny(event.id)} disabled={!visitedEvents.includes(event.id)}>Deny</button>
                             </div>
                         </div>
                     ))}
