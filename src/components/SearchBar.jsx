@@ -1,18 +1,29 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './SearchBar.css'
 
-function SearchBar() {
+export default function SearchBar() {
+  const [term, setTerm] = useState('')
+  const navigate = useNavigate()
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    const q = term.trim()
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
+  }
+
   return (
-    <div className="searchbar-wrap" role="search">
+    <form className="searchbar-wrap" role="search" onSubmit={onSubmit}>
       <div className="searchbar">
         <input
           type="text"
           placeholder="Search events (city, artist, venue...)"
           aria-label="Search events"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
         />
-        <button type="button" aria-label="Search" title="Search">Search</button>
+        <button type="submit" aria-label="Search">Search</button>
       </div>
-    </div>
+    </form>
   )
 }
-
-export default SearchBar
