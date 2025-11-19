@@ -70,7 +70,6 @@
   background-color: #4fa8c5;
 }
 
-/* Avoid horizontal overflow on narrow screens */
 @media (max-width: 560px) {
   .navbar {
     flex-wrap: wrap;
