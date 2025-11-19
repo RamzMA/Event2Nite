@@ -51,10 +51,10 @@ function DetailsPage() {
           : "";
 
         setEventData({
-          name: data?.name ?? "",
+          name: data?.title ?? data?.name ?? "",
           date: formattedDate,
           time: formattedTime,
-          location: data?.address ?? data?.location ?? "",
+          location: data?.address ?? data?.location ?? data?.city ?? "",
           organiser: data?.organiser ?? "",
           genre: data?.genre ?? "",
           information: data?.description ?? data?.type ?? ""
