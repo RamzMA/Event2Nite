@@ -1,6 +1,6 @@
 import { db } from '../firebase.js';
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, query, where} from 'firebase/firestore';
 import './EventsList.css';
 import { Link } from 'react-router-dom';
 import eventCardImage from '../assets/placeholder-image.jpg';
@@ -12,7 +12,7 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                const snapshot = await getDocs(collection(db, 'events'));
+                const snapshot = await getDocs(query(collection(db, 'events'), where('permitted', '==', true)));
                 setEvents(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
             } catch (e) {
                 console.error('Failed to load events:', e);
