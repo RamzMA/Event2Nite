@@ -10,7 +10,7 @@ import {
   limit,
   where
 } from "firebase/firestore";
-import "./SearchPage.css";
+import "./searchPage.css";
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
