@@ -26,13 +26,9 @@ function ManagerEvents() {
     // Check authentication and manager status
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        // Not logged in, redirect to login
         navigate("/login");
         return;
       }
-
-      // Check if user is a manager (you may need to check user role in Firestore)
-      // For now, we'll just check if they're authenticated
       setCurrentUser(user);
     });
 
@@ -69,7 +65,6 @@ function ManagerEvents() {
     if (window.confirm(`Are you sure you want to delete "${eventName}"? This action cannot be undone.`)) {
       try {
         await deleteDoc(doc(db, "events", eventId));
-        // Event will be automatically removed from UI via onSnapshot
       } catch (error) {
         setErr(error.message || "Failed to delete event.");
       }
@@ -81,7 +76,7 @@ function ManagerEvents() {
     return null;
   }
 
-  /* Render: navigation, header + create button, status messages, and grid of event cards */
+  
   return (
     <>
       {/* Top navigation */}
@@ -122,32 +117,46 @@ function ManagerEvents() {
             
             return (
               <div key={e.id} className="event-card">
-                <div className="card-content">
-                  <div className="title-row">
-                    <h2 className="title">{e.name || "(Untitled Event)"}</h2>
-                    <span className={`status-indicator status-${status}`} title={status}></span>
-                  </div>
+              <div className="card-image-placeholder">
+                {e.imageUrl ? (
+                <img
+                  src={e.imageUrl}
+                  alt={e.name || "Event image"}
+                  className="card-image"
+                  onError={(ev) => (ev.currentTarget.src = "/default-event.png")}
+                />
+                ) : (
+                <div className="card-image-empty">No image</div>
+                )}
+              </div>
 
-                  <div className="meta">{when ? when.toLocaleString() : "No date set"}
-                    {e.address ? ` • ${e.address}` : ""}
-                  </div>
-                  {e.description && <p className="desc">{e.description}</p>}
+              <div className="card-content">
+                <div className="title-row">
+                <h2 className="title">{e.name || "(Untitled Event)"}</h2>
+                <span className={`status-indicator status-${status}`} title={status}></span>
                 </div>
 
-                <div className="card-actions">
-                  <button 
-                    className="btn btn-edit" 
-                    onClick={() => navigate(`/create-event?id=${e.id}`)}
-                  >
-                    Edit
-                  </button>
-                  <button 
-                    className="btn btn-delete" 
-                    onClick={() => handleDelete(e.id, e.name)}
-                  >
-                    Delete
-                  </button>
+                <div className="meta">{when ? when.toLocaleString() : "No date set"}
+                {e.address ? ` • ${e.address}` : ""}
                 </div>
+
+                {e.description && <p className="desc">{e.description}</p>}
+              </div>
+
+              <div className="card-actions">
+                <button 
+                className="btn btn-edit" 
+                onClick={() => navigate(`/create-event?id=${e.id}`)}
+                >
+                Edit
+                </button>
+                <button 
+                className="btn btn-delete" 
+                onClick={() => handleDelete(e.id, e.name)}
+                >
+                Delete
+                </button>
+              </div>
               </div>
             );
           })}

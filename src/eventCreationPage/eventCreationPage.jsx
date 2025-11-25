@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { db, auth } from '../firebase';
+import { db, auth, storage } from '../firebase';
 import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { onAuthStateChanged } from 'firebase/auth';
 
 export default function EventCreationPage() {
@@ -156,6 +157,17 @@ export default function EventCreationPage() {
         permitted: null, // Set to null for pending approval
         updatedAt: serverTimestamp()
       };
+
+      // Upload image to Firebase Storage if a new image file is selected
+      if (imageFile) {
+        const imageRef = ref(storage, `events/${currentUser.uid}/${Date.now()}_${imageFile.name}`);
+        await uploadBytes(imageRef, imageFile);
+        const imageUrl = await getDownloadURL(imageRef);
+        eventPayload.imageUrl = imageUrl;
+      } else if (imagePreview && !imageFile) {
+        // Keep existing image URL if in edit mode and no new image is uploaded
+        eventPayload.imageUrl = imagePreview;
+      }
 
       if (isEditMode && eventId) {
         // Update existing event
