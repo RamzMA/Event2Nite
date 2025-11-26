@@ -24,7 +24,7 @@ function ManagerPortalPage() {
         return;
       }
 
-      // Set persistence to LOCAL (stays logged in even after browser close)
+   
       await setPersistence(auth, browserLocalPersistence);
 
       // Sign in

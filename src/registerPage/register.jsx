@@ -29,7 +29,7 @@ function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       console.log("User registered:", userCredential.user);
       setSuccess("Registration successful! Redirecting...");
-      setTimeout(() => navigate("/loggedIn"), 1500);
+      setTimeout(() => navigate("/"), 1500);
     } catch (err) {
       console.error("Registration error:", err);
       if (err.code === "auth/email-already-in-use") {

@@ -18,6 +18,7 @@ export default function UserMenu({ user, onLogout }) {
   const navigate = useNavigate();
   const initials = useMemo(() => getInitials(user), [user]);
   const [open, setOpen] = useState(false);
+  const [isManager, setIsManager] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const closeTimer = useRef(null);
   const db = getFirestore();
@@ -42,13 +43,22 @@ export default function UserMenu({ user, onLogout }) {
 
   useEffect(() => {
     if (user) {
-      const q = query(collection(db, 'adminPriv'), where('email', '==', user.email));
-      getDocs(q).then((querySnapshot) => {
-        setIsAdmin(!querySnapshot.empty);
-      }).catch((error) => {
-        setIsAdmin(false);
-      });
+      // Check manager privileges
+      const qManager = query(collection(db, 'managerPriv'), where('email', '==', user.email));
+      // Check admin privileges
+      const qAdmin = query(collection(db, 'adminPriv'), where('email', '==', user.email));
+
+      Promise.all([getDocs(qManager), getDocs(qAdmin)])
+        .then(([managerSnap, adminSnap]) => {
+          setIsManager(!managerSnap.empty);
+          setIsAdmin(!adminSnap.empty);
+        })
+        .catch((error) => {
+          setIsManager(false);
+          setIsAdmin(false);
+        });
     } else {
+      setIsManager(false);
       setIsAdmin(false);
     }
   }, [user, db]);
@@ -78,7 +88,8 @@ export default function UserMenu({ user, onLogout }) {
       </button>
       <div className="menu" role="menu">
         <button className="menu-item" onClick={goMyEvents}>My Events</button>
-        {isAdmin && <button className="menu-item" onClick={() => navigate('/admin')}>Admin Panel</button>}
+  {isManager && <button className="menu-item" onClick={() => navigate('/managerEvents')}>Manager Panel</button>}
+  {isAdmin && <button className="menu-item" onClick={() => navigate('/admin')}>Admin Panel</button>}
         <button className="menu-item critical" onClick={onLogout}>Logout</button>
       </div>
     </div>
