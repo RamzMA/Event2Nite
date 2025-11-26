@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -23,9 +24,10 @@ if (typeof window !== "undefined") {
   analytics = getAnalytics(app);
 }
 
-// --- Initialize Firestore and Auth ---
+// --- Initialize Firestore, Auth, and Storage ---
 const db = getFirestore(app);
 const auth = getAuth(app);
+const storage = getStorage(app);
 
 
 setPersistence(auth, browserLocalPersistence).catch(() => {
@@ -33,4 +35,4 @@ setPersistence(auth, browserLocalPersistence).catch(() => {
 });
 
 // --- Export everything cleanly ---
-export { app, db, auth, analytics };
+export { app, db, auth, storage, analytics };

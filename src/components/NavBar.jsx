@@ -1,4 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { auth } from '../firebase'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 import './NavBar.css'
 import { useAuth } from '../auth/AuthContext'
 import UserMenu from './UserMenu'

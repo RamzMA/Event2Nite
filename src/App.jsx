@@ -10,6 +10,8 @@ import EventCreationPage from './eventCreationPage/eventCreationPage'
 import SearchPage from './searchPage/searchPage'
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminPage from './adminPage/AdminPage';
+import ManagerEvents from './managerEvents/managerEvents.jsx';
+
 
 function App() {
   return (
@@ -25,6 +27,7 @@ function App() {
         <Route path="/create-event" element={<EventCreationPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+        <Route path="/managerEvents" element={<ManagerEvents />} />
       </Routes>
     </BrowserRouter>
   )
