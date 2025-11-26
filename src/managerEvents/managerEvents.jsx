@@ -6,6 +6,7 @@ import "./managerEvents.css";
 import { collection, onSnapshot, orderBy, query, deleteDoc, doc, where } from "firebase/firestore";
 import { db, auth } from "../firebase";
 import { onAuthStateChanged } from "firebase/auth";
+import Footer from "../components/Footer";
 
 /* Helper: convert Firestore Timestamp or other values to JS Date */
 function toDate(val) {
@@ -162,6 +163,7 @@ function ManagerEvents() {
           })}
         </div>
       </div>
+      <Footer />
     </>
   );
 }

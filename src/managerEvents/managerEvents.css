@@ -149,15 +149,22 @@ html, body {
 }
 
 .card-image-placeholder {
-  flex-basis: 100%;
   display: block ;
-  width: 500;
-  height: 80px;
+  width: 400px;
+  height: 200px;
   background-color: #e9ecef;
   border-radius: 8px;
   flex-shrink: 0;
 }
 
+.card-image,
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: fit;
+  display: block;
+  border-radius: 4px;
+}
 /* Title Row with Status Indicator */
 .title-row {
   display: block;
@@ -233,10 +240,23 @@ html, body {
   margin-bottom: 0;
   margin-left: 20%;
   margin-right: 20%;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden
+  display: block;
+  max-height: 4.8rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.event-card .desc::-webkit-scrollbar {
+  width: 8px;
+}
+.event-card .desc::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.12);
+  border-radius: 8px;
+}
+.event-card .desc::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Button Container (Right Side) */
