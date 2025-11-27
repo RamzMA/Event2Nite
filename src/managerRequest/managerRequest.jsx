@@ -4,6 +4,8 @@ import { collection, addDoc, getDocs, query, where } from "firebase/firestore";
 import { app, db } from "../firebase.js";
 import { useAuth } from "../auth/AuthContext";
 import "./managerRequest.css";
+import NavBar from "../components/NavBar.jsx";
+import Footer from "../components/Footer.jsx";
 
 function ManagerRequestPage() {
     const { user, loading } = useAuth() || {};
@@ -97,7 +99,9 @@ function ManagerRequestPage() {
     };
 
     return (
-        <div className="manager-request-page">
+        <>
+            <NavBar />
+            <div className="manager-request-page">
             <div className="request-card">
                 <h2>Request Manager Access</h2>
                 <p className="helper">Fill out the form below to request manager privileges. An email will be prepared to send to the administrator.</p>
@@ -165,8 +169,10 @@ function ManagerRequestPage() {
                 </form>
 
                 <small className="note">This sends a request to admins for approval to post and delete personal content.</small>
+                </div>
             </div>
-        </div>
+            <Footer />
+        </>
     );
 }
 

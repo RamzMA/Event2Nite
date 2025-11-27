@@ -5,8 +5,8 @@
 	min-height: 100vh;
 	display: flex;
 	justify-content: center;
-	align-items: center;
-	padding: 2rem;
+	align-items: flex-start;
+	padding: 6rem 2rem 6rem; /* add space for fixed navbar/footer */
 	background-image: url('../assets/loginPageBackground.jpeg');
 	background-size: cover;
 	background-position: center;
@@ -19,6 +19,7 @@
 	inset: 0;
 	background: rgba(0,0,0,0.45);
 	pointer-events: none;
+	z-index: 1; /* keep overlay below navbar rendered outside */
 }
 
 .request-card {
@@ -32,7 +33,7 @@
 	padding: 2rem;
 	max-width: 760px;
 	width: 100%;
-	margin: 1rem;
+	margin: 0 auto; /* center within page padding area */
 }
 
 	.request-card, .request-card * {
@@ -133,7 +134,7 @@
 @media (max-width: 640px) {
 	.request-card { padding: 1.25rem; border-radius: 12px; }
 	.request-card h2 { font-size: 1.15rem; }
-	.manager-request-page { padding: 1rem; }
+	.manager-request-page { padding: 5rem 1rem 5rem; }
 }
 
 
