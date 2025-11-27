@@ -6,20 +6,26 @@ import { useAuth } from "../auth/AuthContext";
 import "./managerRequest.css";
 
 function ManagerRequestPage() {
-    const { user } = useAuth() || {};
+    const { user, loading } = useAuth() || {};
     const navigate = useNavigate();
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [reason, setReason] = useState("");
-    const [loading, setLoading] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState(null);
 
     useEffect(() => {
-        if (user) {
-            setName(user.displayName || name);
-            setEmail(user.email || email);
+        // If not authenticated, redirect to login
+        if (!loading && !user) {
+            navigate("/login");
+            return;
         }
-    }, [user]);
+        // Pre-fill fields when user is available
+        if (user) {
+            setName(user.displayName || "");
+            setEmail(user.email || "");
+        }
+    }, [user, loading, navigate]);
 
     const validate = () => {
         if (!name.trim()) return "Please enter your name.";
@@ -36,7 +42,7 @@ function ManagerRequestPage() {
             return;
         }
 
-        setLoading(true);
+        setSubmitting(true);
         setMessage(null);
 
         try {
@@ -53,7 +59,7 @@ function ManagerRequestPage() {
             console.error("Failed to save manager request:", fireErr);
         }
 
-        setLoading(false);
+        setSubmitting(false);
         setMessage({ type: "success", text: "Request sent! Redirecting to home page." });
             setTimeout(() => navigate("/"), 2500);
     };
@@ -87,7 +93,7 @@ function ManagerRequestPage() {
                         <input
                             type="email"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            readOnly
                             placeholder="you@example.com"
                             required
                         />
@@ -105,8 +111,8 @@ function ManagerRequestPage() {
                     </label>
 
                     <div className="actions">
-                        <button type="submit" className="primary" disabled={loading}>
-                            {loading ? "Preparing..." : "Send Request"}
+                        <button type="submit" className="primary" disabled={submitting}>
+                            {submitting ? "Preparing..." : "Send Request"}
                         </button>
                         <button
                             type="button"
