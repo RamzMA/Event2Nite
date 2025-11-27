@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, query, where } from "firebase/firestore";
 import { app, db } from "../firebase.js";
 import { useAuth } from "../auth/AuthContext";
 import "./managerRequest.css";
@@ -13,6 +13,9 @@ function ManagerRequestPage() {
     const [reason, setReason] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState(null);
+    const [existingRequest, setExistingRequest] = useState(null);
+    const [checking, setChecking] = useState(true);
+    const [isManager, setIsManager] = useState(false);
 
     useEffect(() => {
         // If not authenticated, redirect to login
@@ -24,6 +27,38 @@ function ManagerRequestPage() {
         if (user) {
             setName(user.displayName || "");
             setEmail(user.email || "");
+            // Check if a request already exists for this email
+            (async () => {
+                try {
+                    setChecking(true);
+                    const q = query(collection(db, "managerRequest"), where("email", "==", user.email));
+                    const snap = await getDocs(q);
+                    if (!snap.empty) {
+                        const docData = snap.docs[0].data();
+                        setExistingRequest(docData);
+                        setName(docData.name || user.displayName || "");
+                        setEmail(docData.email || user.email || "");
+                        setReason(docData.reason || "");
+                        setMessage({ type: "success", text: "You already submitted a request. Editing is disabled." });
+                    } else {
+                        setExistingRequest(null);
+                    }
+
+                    // Check if the user is already in managerPriv allowlist
+                    const mQ = query(collection(db, "managerPriv"), where("email", "==", user.email));
+                    const mSnap = await getDocs(mQ);
+                    if (!mSnap.empty) {
+                        setIsManager(true);
+                        setMessage({ type: "success", text: "You already have manager access." });
+                    } else {
+                        setIsManager(false);
+                    }
+                } catch (err) {
+                    console.error("Failed to check existing manager request:", err);
+                } finally {
+                    setChecking(false);
+                }
+            })();
         }
     }, [user, loading, navigate]);
 
@@ -46,13 +81,10 @@ function ManagerRequestPage() {
         setMessage(null);
 
         try {
-            await addDoc(collection(db, "managerRequests"), {
+            await addDoc(collection(db, "managerRequest"), {
                 name: name.trim(),
                 email: email.trim(),
                 reason: reason.trim(),
-                approved: "pending",
-                requestedByUid: user?.uid || null,
-                createdAt: serverTimestamp(),
             });
         } catch (fireErr) {
            
@@ -70,7 +102,10 @@ function ManagerRequestPage() {
                 <h2>Request Manager Access</h2>
                 <p className="helper">Fill out the form below to request manager privileges. An email will be prepared to send to the administrator.</p>
 
-                {message && (
+                {checking && (
+                    <div className="form-message success">Loading your request status...</div>
+                )}
+                {message && !checking && (
                     <div className={`form-message ${message.type === "error" ? "error" : "success"}`}>
                         {message.text}
                     </div>
@@ -83,8 +118,10 @@ function ManagerRequestPage() {
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
+                            readOnly={!!existingRequest}
                             placeholder="Your full name"
                             required
+                            disabled={checking}
                         />
                     </label>
 
@@ -96,6 +133,7 @@ function ManagerRequestPage() {
                             readOnly
                             placeholder="you@example.com"
                             required
+                            disabled={checking}
                         />
                     </label>
 
@@ -104,15 +142,17 @@ function ManagerRequestPage() {
                         <textarea
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
+                            readOnly={!!existingRequest}
                             placeholder="Explain why you should be granted manager privileges..."
                             rows={6}
                             required
+                            disabled={checking}
                         />
                     </label>
 
                     <div className="actions">
-                        <button type="submit" className="primary" disabled={submitting}>
-                            {submitting ? "Preparing..." : "Send Request"}
+                        <button type="submit" className="primary" disabled={checking || submitting || !!existingRequest || isManager}>
+                            {checking ? "Checking..." : submitting ? "Preparing..." : isManager ? "Already Manager" : existingRequest ? "Request Exists" : "Send Request"}
                         </button>
                         <button
                             type="button"

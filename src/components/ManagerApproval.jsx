@@ -115,7 +115,7 @@ function ManagerApproval() {
                     {requests.map(request => (
                         <div key={request.id} className="request-item-admin">
                             <div className="request-content">
-                                <h3>{request.email}</h3>
+                                <h3>{request.name || 'Unnamed'} — {request.email}</h3>
                                 <p>{request.reason}</p>
                             </div>
                             <div className="request-actions">
@@ -149,8 +149,8 @@ function ManagerApproval() {
                     <div className="modal details-modal">
                         <h3>Manager Request Details</h3>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
+                        <h4>Name: {selectedDetailsRequest.name || 'Unnamed'}</h4>
                         <h4>Email: {selectedDetailsRequest.email}</h4>
-                        <h4>Phone: {selectedDetailsRequest.phone}</h4>
                         <p><strong>Reason:</strong> {selectedDetailsRequest.reason}</p>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <div className="modal-actions">
