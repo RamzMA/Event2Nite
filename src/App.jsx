@@ -12,7 +12,9 @@ import SearchPage from './searchPage/searchPage'
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminPage from './adminPage/AdminPage';
 import ManagerEvents from './managerEvents/managerEvents.jsx';
-
+import PrivacyPage from './PrivacyPage/privacy'
+import AboutPage from './AboutPage/about'
+import ContactPage from './ContactPage/contact'
 
 function App() {
   return (
@@ -30,6 +32,9 @@ function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
         <Route path="/managerEvents" element={<ManagerEvents />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/about" element={<AboutPage />} />
       </Routes>
     </BrowserRouter>
   )
