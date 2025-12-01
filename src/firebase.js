@@ -3,6 +3,7 @@ import { getAnalytics } from "firebase/analytics";
 import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -18,10 +19,31 @@ const firebaseConfig = {
 // --- Initialize Firebase ---
 const app = initializeApp(firebaseConfig);
 
-// --- Initialize Analytics --
+// --- Initialize Analytics ---
 let analytics;
+let appCheck;
 if (typeof window !== "undefined") {
   analytics = getAnalytics(app);
+
+
+  if (import.meta.env.DEV && import.meta.env.VITE_APPCHECK_DEBUG_TOKEN) {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
+  }
+
+  // Initialize App Check with reCAPTCHA Enterprise provider
+  try {
+    const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_KEY;
+    if (!siteKey) {
+      console.warn("Missing captcha key");
+    } else {
+      appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
+        isTokenAutoRefreshEnabled: true
+      });
+    }
+  } catch (e) {
+    console.error("Failed to initialize App Check", e);
+  }
 }
 
 // --- Initialize Firestore, Auth, and Storage ---
@@ -35,4 +57,4 @@ setPersistence(auth, browserLocalPersistence).catch(() => {
 });
 
 // --- Export everything cleanly ---
-export { app, db, auth, storage, analytics };
+export { app, db, auth, storage, analytics, appCheck };
