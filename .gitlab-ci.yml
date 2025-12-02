@@ -1,0 +1,19 @@
+image: node:18
+
+stages:
+  - deploy
+
+cache:
+  paths:
+    - node_modules/
+
+deploy:
+  stage: deploy
+  script:
+    - npm ci
+    - npm install -g vercel
+    - vercel --prod --token=$VERCEL_TOKEN --yes
+  only:
+    - main
+  environment:
+    name: production
