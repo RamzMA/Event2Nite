@@ -4,6 +4,8 @@ import { db, auth, storage } from '../firebase';
 import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { onAuthStateChanged } from 'firebase/auth';
+import './eventCreationPage.css';
+import Footer from '../components/Footer';
 
 export default function EventCreationPage() {
   const [searchParams] = useSearchParams();
@@ -25,6 +27,8 @@ export default function EventCreationPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [bulkImportResults, setBulkImportResults] = useState(null);
 
   // Check authentication
   useEffect(() => {
@@ -58,7 +62,7 @@ export default function EventCreationPage() {
         // Check if current user is the owner
         if (data.managerId !== currentUser.uid) {
           setErrorMessage('You do not have permission to edit this event');
-          setTimeout(() => navigate('/manager-events'), 2000);
+          setTimeout(() => navigate('/managerEvents'), 2000);
           return;
         }
 
@@ -81,7 +85,7 @@ export default function EventCreationPage() {
         }
       } else {
         setErrorMessage('Event not found');
-        setTimeout(() => navigate('/manager-events'), 2000);
+        setTimeout(() => navigate('/managerEvents'), 2000);
       }
     } catch (error) {
       console.error('Error loading event:', error);
@@ -182,7 +186,7 @@ export default function EventCreationPage() {
       
       // Redirect after 1.5 seconds
       setTimeout(() => {
-        navigate('/manager-events');
+        navigate('/managerEvents');
       }, 1500);
     } catch (error) {
       console.error('Error saving event:', error);
@@ -191,91 +195,224 @@ export default function EventCreationPage() {
     }
   };
 
+  const handleBulkImport = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.json')) {
+      setErrorMessage('Please upload a JSON file');
+      return;
+    }
+
+    if (!currentUser) {
+      setErrorMessage('You must be logged in to import events');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        setLoading(true);
+        setBulkImportResults(null);
+        setErrorMessage('');
+        
+        const jsonData = JSON.parse(event.target.result);
+        const events = Array.isArray(jsonData) ? jsonData : [jsonData];
+        
+        const results = {
+          total: events.length,
+          success: 0,
+          failed: 0,
+          errors: []
+        };
+
+        for (let i = 0; i < events.length; i++) {
+          const eventItem = events[i];
+          try {
+            // Validate required fields
+            if (!eventItem.title || !eventItem.date || !eventItem.location) {
+              throw new Error(`Event ${i + 1}: Missing required fields (title, date, location)`);
+            }
+
+            // Parse date - support multiple formats
+            let dateTime;
+            if (eventItem.date && eventItem.time) {
+              dateTime = new Date(`${eventItem.date}T${eventItem.time}`);
+            } else if (eventItem.date) {
+              dateTime = new Date(eventItem.date);
+            }
+
+            if (isNaN(dateTime.getTime())) {
+              throw new Error(`Event ${i + 1}: Invalid date format`);
+            }
+
+            const eventPayload = {
+              name: eventItem.title,
+              description: eventItem.description || '',
+              date: dateTime,
+              address: eventItem.location,
+              capacity: eventItem.capacity ? parseInt(eventItem.capacity) : null,
+              managerId: currentUser.uid,
+              managerEmail: currentUser.email,
+              permitted: false,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+              imageUrl: eventItem.imageUrl || null
+            };
+
+            await addDoc(collection(db, 'events'), eventPayload);
+            results.success++;
+          } catch (error) {
+            results.failed++;
+            results.errors.push(`Event ${i + 1}: ${error.message}`);
+          }
+        }
+
+        setBulkImportResults(results);
+        setLoading(false);
+        
+        if (results.success > 0) {
+          setSuccessMessage(`Successfully imported ${results.success} event(s)!`);
+          if (results.failed === 0) {
+            setTimeout(() => {
+              navigate('/managerEvents');
+            }, 2000);
+          }
+        }
+      } catch (error) {
+        setErrorMessage('Invalid JSON file format');
+        setLoading(false);
+      }
+    };
+
+    reader.readAsText(file);
+    e.target.value = ''; // Reset input
+  };
+
+  const downloadTemplate = () => {
+    const template = [
+      {
+        title: "Sample Event 1",
+        description: "This is a sample event description",
+        date: "2025-12-31",
+        time: "18:00",
+        location: "Sample Venue, City, Country",
+        capacity: 100,
+        imageUrl: "https://example.com/image.jpg"
+      },
+      {
+        title: "Sample Event 2",
+        description: "Another event description",
+        date: "2026-01-15T19:30:00",
+        location: "Another Venue",
+        capacity: 200
+      }
+    ];
+    
+    const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'event-template.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      height: '100vh',
-      width: '100vw',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      padding: '20px',
-      boxSizing: 'border-box'
-    }}>
-      <div style={{
-        backgroundColor: 'white',
-        padding: '30px',
-        borderRadius: '8px',
-        boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        color: '#333',
-        width: '100%',
-        maxWidth: '500px',
-        height: 'auto'
-      }}>
-        <h1 style={{
-          color: '#333',
-          fontWeight: 'bold',
-          margin: '0 0 24px 0',
-          fontSize: '28px'
-        }}>{isEditMode ? 'Edit Event' : 'Create New Event'}</h1>
+    <>
+    <div className="event-creation-page">
+      <div className="event-creation-container">
+        <h1>{isEditMode ? 'Edit Event' : 'Create New Event'}</h1>
+
+        {!isEditMode && (
+          <div className="bulk-import-section">
+            <button 
+              onClick={() => setShowBulkImport(!showBulkImport)}
+              className="bulk-import-toggle"
+            >
+              {showBulkImport ? '← Back to Single Event' : '📁 Bulk Import from JSON'}
+            </button>
+          </div>
+        )}
 
         {loading && (
-          <div style={{
-            color: '#007BFF',
-            fontSize: '14px',
-            textAlign: 'center',
-            margin: '0 0 10px 0'
-          }}>
-            Loading...
+          <div className="loading-message">
+            {bulkImportResults ? 'Processing events...' : 'Loading...'}
           </div>
         )}
 
         {errorMessage && (
-          <div style={{
-            color: 'red',
-            fontSize: '14px',
-            textAlign: 'center',
-            margin: '0 0 10px 0'
-          }}>
+          <div className="error-message">
             {errorMessage}
           </div>
         )}
 
         {successMessage && (
-          <div style={{
-            color: 'green',
-            fontSize: '14px',
-            textAlign: 'center',
-            margin: '0 0 10px 0',
-            fontWeight: 'bold'
-          }}>
+          <div className="success-message">
             {successMessage}
           </div>
         )}
 
-        <div style={{ width: '100%' }}>
+        {bulkImportResults && (
+          <div className="bulk-results">
+            <h3>Import Results</h3>
+            <p>Total: {bulkImportResults.total} | Success: {bulkImportResults.success} | Failed: {bulkImportResults.failed}</p>
+            {bulkImportResults.errors.length > 0 && (
+              <div className="error-list">
+                <strong>Errors:</strong>
+                <ul>
+                  {bulkImportResults.errors.map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!isEditMode && showBulkImport ? (
+          <div className="bulk-import-container">
+            <div className="bulk-import-instructions">
+              <h3>Bulk Import Events</h3>
+              <p>Upload a JSON file containing multiple events. Each event should have:</p>
+              <ul>
+                <li><strong>title</strong> (required)</li>
+                <li><strong>date</strong> (required, format: YYYY-MM-DD or ISO string)</li>
+                <li><strong>location</strong> (required)</li>
+                <li>time (optional, format: HH:MM)</li>
+                <li>description (optional)</li>
+                <li>capacity (optional, number)</li>
+                <li>imageUrl (optional, URL string)</li>
+              </ul>
+              <button onClick={downloadTemplate} className="download-template-btn">
+                Download Template
+              </button>
+            </div>
+
+            <div className="file-upload-area">
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleBulkImport}
+                className="json-file-input"
+                id="jsonUpload"
+                disabled={loading}
+              />
+              <label htmlFor="jsonUpload" className="json-upload-label">
+                {loading ? 'Processing...' : 'Choose JSON File'}
+              </label>
+            </div>
+          </div>
+        ) : (
+          <div className="event-form">
           <input
             type="text"
             name="title"
             placeholder="Event Title *"
             value={eventData.title}
             onChange={handleInputChange}
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px'
-            }}
           />
 
           <textarea
@@ -284,20 +421,6 @@ export default function EventCreationPage() {
             value={eventData.description}
             onChange={handleInputChange}
             rows="4"
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px',
-              fontFamily: 'inherit',
-              resize: 'vertical'
-            }}
           />
 
           <input
@@ -305,18 +428,6 @@ export default function EventCreationPage() {
             name="date"
             value={eventData.date}
             onChange={handleInputChange}
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px'
-            }}
           />
 
           <input
@@ -324,18 +435,6 @@ export default function EventCreationPage() {
             name="time"
             value={eventData.time}
             onChange={handleInputChange}
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px'
-            }}
           />
 
           <input
@@ -344,18 +443,6 @@ export default function EventCreationPage() {
             placeholder="Location *"
             value={eventData.location}
             onChange={handleInputChange}
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px'
-            }}
           />
 
           <input
@@ -365,31 +452,10 @@ export default function EventCreationPage() {
             value={eventData.capacity}
             onChange={handleInputChange}
             min="1"
-            style={{
-              backgroundColor: '#fff',
-              color: '#333',
-              width: '100%',
-              padding: '10px',
-              margin: '10px 0',
-              border: '1px solid #ccc',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-              fontSize: '14px'
-            }}
           />
 
-          <div style={{
-            margin: '10px 0',
-            width: '100%'
-          }}>
-            <label style={{
-              display: 'block',
-              color: '#333',
-              fontWeight: 'bold',
-              marginBottom: '8px',
-              fontSize: '14px'
-            }}>
+          <div className="image-upload-section">
+            <label className="image-upload-label">
               Event Image (optional)
             </label>
             
@@ -399,62 +465,29 @@ export default function EventCreationPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleImageChange}
-                  style={{ display: 'none' }}
+                  className="image-upload-input"
                   id="imageUpload"
                 />
                 <label
                   htmlFor="imageUpload"
-                  style={{
-                    display: 'block',
-                    backgroundColor: '#f8f9fa',
-                    color: '#333',
-                    width: '100%',
-                    padding: '30px 10px',
-                    border: '2px dashed #ccc',
-                    borderRadius: '4px',
-                    boxSizing: 'border-box',
-                    textAlign: 'center',
-                    cursor: 'pointer',
-                    fontSize: '14px'
-                  }}
+                  className="image-upload-button"
                 >
                   Click to upload image
-                  <div style={{ fontSize: '12px', color: '#888', marginTop: '5px' }}>
+                  <div className="image-upload-hint">
                     Max size: 5MB
                   </div>
                 </label>
               </div>
             ) : (
-              <div style={{
-                position: 'relative',
-                width: '100%',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                overflow: 'hidden'
-              }}>
+              <div className="image-preview-container">
                 <img
                   src={imagePreview}
                   alt="Event preview"
-                  style={{
-                    width: '100%',
-                    height: '200px',
-                    objectFit: 'cover'
-                  }}
+                  className="image-preview"
                 />
                 <button
                   onClick={removeImage}
-                  style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    backgroundColor: 'rgba(255, 0, 0, 0.8)',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    padding: '5px 10px',
-                    cursor: 'pointer',
-                    fontSize: '12px'
-                  }}
+                  className="remove-image-button"
                 >
                   Remove
                 </button>
@@ -465,58 +498,30 @@ export default function EventCreationPage() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            style={{
-              backgroundColor: loading ? '#ccc' : '#0477f2',
-              color: 'white',
-              border: 'none',
-              padding: '10px 15px',
-              borderRadius: '4px',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              width: '100%',
-              fontSize: '16px',
-              marginTop: '10px'
-            }}
+            className="submit-button"
           >
             {loading ? 'Saving...' : (isEditMode ? 'Update Event' : 'Create Event')}
           </button>
         </div>
+        )}
 
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          textAlign: 'center',
-          color: '#888',
-          margin: '20px 0',
-          width: '100%'
-        }}>
-          <div style={{
-            content: '',
-            flex: 1,
-            borderBottom: '1px solid #ccc',
-            marginRight: '0.75em'
-          }}></div>
-          <span>or</span>
-          <div style={{
-            content: '',
-            flex: 1,
-            borderBottom: '1px solid #ccc',
-            marginLeft: '0.75em'
-          }}></div>
-        </div>
+        {!showBulkImport && (
+          <>
+            <div className="divider-container">
+              <div className="divider-line"></div>
+              <span className="divider-text">or</span>
+              <div className="divider-line"></div>
+            </div>
 
-        <Link to ="/manager-events"
-          style={{
-            backgroundColor: 'transparent',
-            color: '#007BFF',
-            border: 'none',
-            cursor: 'pointer',
-            fontSize: '14px',
-            padding: '5px'
-          }}
-        >
-          Back to My Events
-        </Link>
+            <Link to="/managerEvents" className="back-link">
+              Back to My Events
+            </Link>
+          </>
+        )}
       </div>
     </div>
+
+    <Footer />
+    </>
   );
 }
