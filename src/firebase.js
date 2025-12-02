@@ -3,7 +3,7 @@ import { getAnalytics } from "firebase/analytics";
 import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -30,14 +30,14 @@ if (typeof window !== "undefined") {
     self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
   }
 
-  // Initialize App Check with reCAPTCHA Enterprise provider
+  // Initialize App Check with reCAPTCHA v3 provider
   try {
-    const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_KEY;
+    const siteKey = import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
     if (!siteKey) {
-      console.warn("Missing captcha key");
+      console.warn("Missing reCAPTCHA v3 site key (VITE_RECAPTCHA_V3_SITE_KEY)");
     } else {
       appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaEnterpriseProvider(siteKey),
+        provider: new ReCaptchaV3Provider(siteKey),
         isTokenAutoRefreshEnabled: true
       });
     }
