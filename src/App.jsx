@@ -28,10 +28,16 @@ function App() {
   <Route path="/manager-request" element={<ManagerRequestPage />} />
         <Route path="/events" element={<EventsListPage />} />
         <Route path="/details/:eventId" element={<DetailsPage />} />
-        <Route path="/create-event" element={<EventCreationPage />} />
+        <Route
+          path="/create-event"
+          element={<ProtectedRoute role="manager"><EventCreationPage /></ProtectedRoute>}
+        />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
-        <Route path="/managerEvents" element={<ManagerEvents />} />
+        <Route path="/admin" element={<ProtectedRoute role="admin"><AdminPage /></ProtectedRoute>} />
+        <Route
+          path="/managerEvents"
+          element={<ProtectedRoute role="manager"><ManagerEvents /></ProtectedRoute>}
+        />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/about" element={<AboutPage />} />

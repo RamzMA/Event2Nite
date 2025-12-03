@@ -35,6 +35,9 @@ npm run lint
 - Firestore collections: `users`, `events`, `userLikes`.
 - User documents are created automatically on login if missing.
 
+## Deployment
+- Vercel: ensure SPA routes survive refreshes by keeping `vercel.json` at the repo root. It rewrites all requests to `/`, allowing React Router to handle `/managerEvents`, `/create-event`, and other deep links without 404s.
+
 ## Firebase App Check
 This project initializes Firebase App Check using a reCAPTCHA Enterprise provider (see `src/firebase.js`). To enable it:
 

@@ -4,9 +4,9 @@ import NavBar from "../components/NavBar";
 import "./managerEvents.css";
 
 import { collection, onSnapshot, orderBy, query, deleteDoc, doc, where } from "firebase/firestore";
-import { db, auth } from "../firebase";
-import { onAuthStateChanged } from "firebase/auth";
+import { db } from "../firebase";
 import Footer from "../components/Footer";
+import { useAuth } from "../auth/AuthContext";
 
 /* Helper: convert Firestore Timestamp or other values to JS Date */
 function toDate(val) {
@@ -20,29 +20,20 @@ function ManagerEvents() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
-  const [currentUser, setCurrentUser] = useState(null);
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   
   useEffect(() => {
-    // Check authentication and manager status
-    const unsubAuth = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        navigate("/login");
-        return;
-      }
-      setCurrentUser(user);
-    });
-
-    return () => unsubAuth();
-  }, [navigate]);
-
-  useEffect(() => {
-    if (!currentUser) return;
+    if (authLoading) return;
+    if (!user) {
+      navigate("/login");
+      return;
+    }
 
     // Query events created by this manager only
     const q = query(
       collection(db, "events"),
-      where("managerId", "==", currentUser.uid),
+      where("managerId", "==", user.uid),
       orderBy("date", "desc")
     );
     
@@ -59,7 +50,7 @@ function ManagerEvents() {
       }
     );
     return () => unsub();
-  }, [currentUser]);
+  }, [user, authLoading, navigate]);
 
   // Delete event handler
   const handleDelete = async (eventId, eventName) => {
@@ -73,7 +64,11 @@ function ManagerEvents() {
   };
 
   // Don't render anything while checking auth
-  if (!currentUser) {
+  if (authLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
     return null;
   }
 
