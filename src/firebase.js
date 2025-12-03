@@ -25,7 +25,6 @@ let appCheck;
 if (typeof window !== "undefined") {
   analytics = getAnalytics(app);
 
-
   if (import.meta.env.DEV && import.meta.env.VITE_APPCHECK_DEBUG_TOKEN) {
     self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
   }

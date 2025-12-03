@@ -158,7 +158,7 @@ export default function EventCreationPage() {
         capacity: eventData.capacity ? parseInt(eventData.capacity) : null,
         managerId: currentUser.uid,
         managerEmail: currentUser.email,
-        permitted: false, // Set to null for pending approval
+        permitted: null, // Set to null for pending approval
         updatedAt: serverTimestamp()
       };
 
