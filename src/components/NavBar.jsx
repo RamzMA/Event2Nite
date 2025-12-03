@@ -5,7 +5,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth'
 import './NavBar.css'
 import { useAuth } from '../auth/AuthContext'
 import UserMenu from './UserMenu'
-import logo from '../assets/event2nite-icon.png'
+import logo from '../assets/Event2Nite-icon.png'
 
 function NavBar() {
   const { user, logout } = useAuth();
