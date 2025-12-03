@@ -9,6 +9,9 @@ cache:
 
 deploy:
   stage: deploy
+  tags:
+    - dind
+    - docker
   script:
     - npm ci
     - npm install -g vercel
