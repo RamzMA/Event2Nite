@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { db, auth, storage } from '../firebase';
+import { db, storage } from '../firebase';
 import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { onAuthStateChanged } from 'firebase/auth';
 import './eventCreationPage.css';
 import Footer from '../components/Footer';
+import { useAuth } from '../auth/AuthContext';
 
 export default function EventCreationPage() {
   const [searchParams] = useSearchParams();
   const eventId = searchParams.get('id');
   const navigate = useNavigate();
-  const [currentUser, setCurrentUser] = useState(null);
+  const { user, loading: authLoading } = useAuth();
   const [isEditMode, setIsEditMode] = useState(false);
   
   const [eventData, setEventData] = useState({
@@ -30,26 +30,21 @@ export default function EventCreationPage() {
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [bulkImportResults, setBulkImportResults] = useState(null);
 
-  // Check authentication
+  // Ensure authentication via AuthContext (ProtectedRoute should already guard this)
   useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        navigate("/login");
-        return;
-      }
-      setCurrentUser(user);
-    });
-
-    return () => unsubAuth();
-  }, [navigate]);
+    if (authLoading) return;
+    if (!user) {
+      navigate("/login");
+    }
+  }, [authLoading, user, navigate]);
 
   // Load event data if editing
   useEffect(() => {
-    if (eventId && currentUser) {
+    if (eventId && user) {
       setIsEditMode(true);
       loadEventData(eventId);
     }
-  }, [eventId, currentUser]);
+  }, [eventId, user]);
 
   const loadEventData = async (id) => {
     try {
@@ -60,7 +55,7 @@ export default function EventCreationPage() {
         const data = eventDoc.data();
         
         // Check if current user is the owner
-        if (data.managerId !== currentUser.uid) {
+        if (data.managerId !== user.uid) {
           setErrorMessage('You do not have permission to edit this event');
           setTimeout(() => navigate('/managerEvents'), 2000);
           return;
@@ -139,7 +134,7 @@ export default function EventCreationPage() {
       return;
     }
 
-    if (!currentUser) {
+    if (!user) {
       setErrorMessage('You must be logged in to create/edit events');
       return;
     }
@@ -156,15 +151,15 @@ export default function EventCreationPage() {
         date: dateTime,
         address: eventData.location,
         capacity: eventData.capacity ? parseInt(eventData.capacity) : null,
-        managerId: currentUser.uid,
-        managerEmail: currentUser.email,
+        managerId: user.uid,
+        managerEmail: user.email,
         permitted: null, // Set to null for pending approval
         updatedAt: serverTimestamp()
       };
 
       // Upload image to Firebase Storage if a new image file is selected
       if (imageFile) {
-        const imageRef = ref(storage, `events/${currentUser.uid}/${Date.now()}_${imageFile.name}`);
+        const imageRef = ref(storage, `events/${user.uid}/${Date.now()}_${imageFile.name}`);
         await uploadBytes(imageRef, imageFile);
         const imageUrl = await getDownloadURL(imageRef);
         eventPayload.imageUrl = imageUrl;
@@ -204,7 +199,7 @@ export default function EventCreationPage() {
       return;
     }
 
-    if (!currentUser) {
+    if (!user) {
       setErrorMessage('You must be logged in to import events');
       return;
     }
@@ -252,8 +247,8 @@ export default function EventCreationPage() {
               date: dateTime,
               address: eventItem.location,
               capacity: eventItem.capacity ? parseInt(eventItem.capacity) : null,
-              managerId: currentUser.uid,
-              managerEmail: currentUser.email,
+              managerId: user.uid,
+              managerEmail: user.email,
               permitted: false,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
