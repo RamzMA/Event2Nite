@@ -86,14 +86,9 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
                             <p>
                                 <strong>Organiser:</strong> {managerData[event.managerEmail]?.organiserName || event.organiser || 'Unknown'}
                             </p>
-                            {event.genre && (
+                            {(event.type || event.genre) && (
                                 <p>
-                                    <strong>Genre:</strong> {event.genre}
-                                </p>
-                            )}
-                            {event.type && (
-                                <p>
-                                    <strong>Type:</strong> {event.type}
+                                    <strong>Type:</strong> {event.type || event.genre}
                                 </p>
                             )}
                             {event.attendees != null && (

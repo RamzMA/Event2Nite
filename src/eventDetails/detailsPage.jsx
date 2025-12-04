@@ -138,8 +138,8 @@ function DetailsPage() {
             location: data?.address ?? data?.location ?? data?.city ?? "",
             organiser: data?.organiser ?? "",
             organiserName: organiserName,
-            genre: data?.genre ?? "",
-            information: data?.description ?? data?.type ?? ""
+            eventType: data?.type ?? data?.genre ?? "",
+            information: data?.description ?? ""
           });
 
           //Will need to split from the coord string
@@ -245,7 +245,7 @@ function DetailsPage() {
             <img src={dividerImage} alt="divider"/>
             <h3>Information regarding the event</h3>
             <h4>Organiser: {eventData.organiserName || eventData.organiser || 'Unknown'}</h4>
-            <h4>Genre: {eventData.genre}</h4>
+            <h4>Type: {eventData.eventType || 'Not specified'}</h4>
             <p>{eventData.information}</p>
             <img src={dividerImage} alt="divider"/>
 

@@ -86,7 +86,8 @@
 .event-form input[type="date"],
 .event-form input[type="time"],
 .event-form input[type="number"],
-.event-form textarea {
+.event-form textarea,
+.event-form select {
   background: rgba(255, 255, 255, 0.95);
   color: #212529;
   width: 100%;
@@ -106,7 +107,8 @@
 }
 
 .event-form input:focus,
-.event-form textarea:focus {
+.event-form textarea:focus,
+.event-form select:focus {
   outline: none;
   border-color: #007bff;
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);

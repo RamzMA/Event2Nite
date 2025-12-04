@@ -21,7 +21,8 @@ export default function EventCreationPage() {
     date: '',
     time: '',
     location: '',
-    capacity: ''
+    capacity: '',
+    eventType: ''
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -73,7 +74,8 @@ export default function EventCreationPage() {
           date: dateStr,
           time: timeStr,
           location: data.address || '',
-          capacity: data.capacity || ''
+          capacity: data.capacity || '',
+          eventType: data.type || data.genre || ''
         });
 
         setAttendeesCount(typeof data.attendees === 'number' ? data.attendees : 0);
@@ -132,8 +134,8 @@ export default function EventCreationPage() {
     setSuccessMessage('');
 
     // Validation
-    if (!eventData.title || !eventData.date || !eventData.time || !eventData.location) {
-      setErrorMessage('Please fill in all required fields');
+    if (!eventData.title || !eventData.date || !eventData.time || !eventData.location || !eventData.eventType) {
+      setErrorMessage('Please fill in all required fields (title, date, time, location, and event type)');
       return;
     }
 
@@ -154,6 +156,7 @@ export default function EventCreationPage() {
         date: dateTime,
         address: eventData.location,
         capacity: eventData.capacity ? parseInt(eventData.capacity) : null,
+        type: eventData.eventType || null,
         managerId: user.uid,
         managerEmail: user.email,
         permitted: null, // Set to null for pending approval
@@ -422,6 +425,35 @@ export default function EventCreationPage() {
             onChange={handleInputChange}
             rows="4"
           />
+
+          <select
+            name="eventType"
+            value={eventData.eventType}
+            onChange={handleInputChange}
+            className="event-type-select"
+          >
+            <option value="">Select Event Type *</option>
+            <option value="pop">Pop</option>
+            <option value="rock">Rock</option>
+            <option value="rap">Rap</option>
+            <option value="hip-hop">Hip-Hop</option>
+            <option value="jazz">Jazz</option>
+            <option value="classical">Classical</option>
+            <option value="electronic">Electronic</option>
+            <option value="country">Country</option>
+            <option value="rnb">R&B</option>
+            <option value="concert">Concert</option>
+            <option value="club-night">Club Night</option>
+            <option value="festival">Festival</option>
+            <option value="conference">Conference</option>
+            <option value="workshop">Workshop</option>
+            <option value="networking">Networking</option>
+            <option value="exhibition">Exhibition</option>
+            <option value="theater">Theater</option>
+            <option value="comedy-show">Comedy Show</option>
+            <option value="sports-event">Sports Event</option>
+            <option value="other">Other</option>
+          </select>
 
           <input
             type="date"

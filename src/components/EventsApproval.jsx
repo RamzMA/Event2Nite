@@ -301,8 +301,8 @@ function EventsApproval() {
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <h4>Information regarding the event</h4>
                         <p><strong>Organiser:</strong> {organiserNameLabel}</p>
-                        <p><strong>Genre:</strong> {selectedDetailsEvent.genre || 'No genre'}</p>
-                        <p>{selectedDetailsEvent.description || selectedDetailsEvent.type || 'No information'}</p>
+                        <p><strong>Type:</strong> {selectedDetailsEvent.type || selectedDetailsEvent.genre || 'No type specified'}</p>
+                        <p>{selectedDetailsEvent.description || 'No information'}</p>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <div className="modal-actions">
                             <button className="btn-cancel" onClick={() => { setShowDetailsModal(false); setSelectedDetailsEvent(null); }}>Close</button>
