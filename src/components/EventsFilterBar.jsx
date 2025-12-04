@@ -9,8 +9,13 @@ export default function EventsFilterBar({ value, onChange, categories }) {
 	}, [value])
 
 	const cats = useMemo(() => {
-		const base = ['all', 'pop', 'rap', 'conference', 'music']
-		return ['all', ...Array.from(new Set([...(categories || base).filter(Boolean).map(c => String(c).toLowerCase())]))]
+		const standardTypes = [
+			'pop', 'rock', 'rap', 'hip-hop', 'jazz', 'classical', 'electronic', 
+			'country', 'rnb', 'concert', 'club-night', 'festival', 'conference', 
+			'workshop', 'networking', 'exhibition', 'theater', 'comedy-show', 
+			'sports-event', 'other'
+		]
+		return ['all', ...Array.from(new Set([...(categories || standardTypes).filter(Boolean).map(c => String(c).toLowerCase())]))]
 	}, [categories])
 
 	const update = (patch) => {
@@ -37,14 +42,22 @@ export default function EventsFilterBar({ value, onChange, categories }) {
 				</label>
 
 				<label className="filter-control">
-					<span className="label">Genre/Type</span>
+					<span className="label">Event Type</span>
 					<select
 						className="select"
 						value={local.category}
 						onChange={(e) => update({ category: e.target.value })}
 					>
 						{cats.map(c => (
-							<option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+							<option key={c} value={c}>
+								{c === 'all' ? 'All' : 
+								 c === 'rnb' ? 'R&B' :
+								 c === 'hip-hop' ? 'Hip-Hop' :
+								 c === 'club-night' ? 'Club Night' :
+								 c === 'comedy-show' ? 'Comedy Show' :
+								 c === 'sports-event' ? 'Sports Event' :
+								 c.charAt(0).toUpperCase() + c.slice(1)}
+							</option>
 						))}
 					</select>
 				</label>

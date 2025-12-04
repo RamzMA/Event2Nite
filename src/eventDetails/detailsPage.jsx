@@ -20,20 +20,7 @@ import { app } from '../firebase.js';
 import NavBar from '../components/NavBar'; 
 import Footer from '../components/Footer';
 import dividerImage from '../assets/divider.png';
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import marker2x from 'leaflet/dist/images/marker-icon-2x.png';
-import marker from 'leaflet/dist/images/marker-icon.png';
-import shadow from 'leaflet/dist/images/marker-shadow.png';
-
-// Fix default icon paths
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: marker2x,
-  iconUrl: marker,
-  shadowUrl: shadow,
-});
+import EventMap from '../components/EventMap';
 
 const db = getFirestore(app);
 
@@ -56,12 +43,14 @@ function DetailsPage() {
     time: "",
     location: "",
     organiser: "",
+    organiserName: "",
     genre: "",
     information: ""
   });
   const [coords, setCoords] = useState(null); // [lat, lng]
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [managerEmail, setManagerEmail] = useState(null);
 
   // admin state + deleting state
   const [isAdmin, setIsAdmin] = useState(false);
@@ -120,14 +109,37 @@ function DetailsPage() {
               })
             : "";
 
+          // Store manager email for later query
+          const eventManagerEmail = data?.managerEmail || null;
+          setManagerEmail(eventManagerEmail);
+
+          // Fetch organiser name from managerPriv if managerEmail exists
+          let organiserName = data?.organiser ?? "";
+          if (eventManagerEmail) {
+            try {
+              const managerQuery = query(
+                collection(db, 'managerPriv'),
+                where('email', '==', eventManagerEmail)
+              );
+              const managerSnap = await getDocs(managerQuery);
+              if (!managerSnap.empty) {
+                const managerData = managerSnap.docs[0].data();
+                organiserName = managerData.organiserName || managerData.name || organiserName;
+              }
+            } catch (err) {
+              console.error('Error fetching manager data:', err);
+            }
+          }
+
           setEventData({
             name: data?.title ?? data?.name ?? "",
             date: formattedDate,
             time: formattedTime,
             location: data?.address ?? data?.location ?? data?.city ?? "",
             organiser: data?.organiser ?? "",
-            genre: data?.genre ?? "",
-            information: data?.description ?? data?.type ?? ""
+            organiserName: organiserName,
+            eventType: data?.type ?? data?.genre ?? "",
+            information: data?.description ?? ""
           });
 
           //Will need to split from the coord string
@@ -214,17 +226,6 @@ function DetailsPage() {
     }
   };
 
-  // small helper component to recenter map when coords change
-  function Recenter({ center })
-  {
-    const map = useMap();
-    useEffect(() =>
-    {
-      if (center) map.setView(center, 13);
-    }, [center, map]);
-    return null;
-  }
-
   return (
     <div className="details-page">
       <NavBar />
@@ -239,27 +240,12 @@ function DetailsPage() {
             <h3>{eventData.time}</h3>
             <h3>{eventData.location}</h3>
             <div>
-              {coords ? (
-                <MapContainer center={coords} zoom={13} style={{ height: '320px', width: '100%' }}>
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  <Marker position={coords}>
-                    <Popup>
-                      {eventData.name || 'Event location'}
-                    </Popup>
-                  </Marker>
-                  <Recenter center={coords} />
-                </MapContainer>
-              ) : (
-                <p>Map not available (no coordinates).</p>
-              )}
+              <EventMap coords={coords} label={eventData.name || 'Event location'} />
             </div>
             <img src={dividerImage} alt="divider"/>
             <h3>Information regarding the event</h3>
-            <h4>Organiser: {eventData.organiser}</h4>
-            <h4>Genre: {eventData.genre}</h4>
+            <h4>Organiser: {eventData.organiserName || eventData.organiser || 'Unknown'}</h4>
+            <h4>Type: {eventData.eventType || 'Not specified'}</h4>
             <p>{eventData.information}</p>
             <img src={dividerImage} alt="divider"/>
 

@@ -86,7 +86,8 @@
 .event-form input[type="date"],
 .event-form input[type="time"],
 .event-form input[type="number"],
-.event-form textarea {
+.event-form textarea,
+.event-form select {
   background: rgba(255, 255, 255, 0.95);
   color: #212529;
   width: 100%;
@@ -106,7 +107,8 @@
 }
 
 .event-form input:focus,
-.event-form textarea:focus {
+.event-form textarea:focus,
+.event-form select:focus {
   outline: none;
   border-color: #007bff;
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
@@ -115,6 +117,67 @@
 .event-form textarea {
   resize: vertical;
   min-height: 80px;
+}
+
+/* Location Autocomplete */
+.location-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.address-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid rgba(16, 24, 40, 0.15);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  color: #212529;
+}
+
+.suggestion-item {
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-size: 0.9rem;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.08);
+  color: #212529 !important;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover {
+  background: rgba(0, 123, 255, 0.08);
+  color: #212529 !important;
+}
+
+/* Coordinates Display */
+.coords-display {
+  margin: -0.2rem 0 0.6rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.coords-loading {
+  color: #0d6efd;
+}
+
+.coords-success {
+  color: #198754;
+}
+
+.coords-error {
+  color: #dc3545;
 }
 
 /* Image Upload Section */

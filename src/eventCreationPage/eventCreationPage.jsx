@@ -6,6 +6,7 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage
 import './eventCreationPage.css';
 import Footer from '../components/Footer';
 import { useAuth } from '../auth/AuthContext';
+import { geocodeAddress, searchAddresses } from '../components/geocodeHelper';
 
 export default function EventCreationPage() {
   const [searchParams] = useSearchParams();
@@ -13,6 +14,7 @@ export default function EventCreationPage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [isEditMode, setIsEditMode] = useState(false);
+  const [attendeesCount, setAttendeesCount] = useState(0);
   
   const [eventData, setEventData] = useState({
     title: '',
@@ -20,7 +22,8 @@ export default function EventCreationPage() {
     date: '',
     time: '',
     location: '',
-    capacity: ''
+    capacity: '',
+    eventType: ''
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -29,6 +32,11 @@ export default function EventCreationPage() {
   const [loading, setLoading] = useState(false);
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [bulkImportResults, setBulkImportResults] = useState(null);
+  const [coords, setCoords] = useState(null);
+  const [geocoding, setGeocoding] = useState(false);
+  const [addressSuggestions, setAddressSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingAddresses, setSearchingAddresses] = useState(false);
 
   // Ensure authentication via AuthContext (ProtectedRoute should already guard this)
   useEffect(() => {
@@ -45,6 +53,38 @@ export default function EventCreationPage() {
       loadEventData(eventId);
     }
   }, [eventId, user]);
+
+  useEffect(() => {
+    if (!eventData.location || eventData.location.length < 3) {
+      setCoords(null);
+      setAddressSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setSearchingAddresses(true);
+      try {
+        const suggestions = await searchAddresses(eventData.location);
+        setAddressSuggestions(suggestions);
+        setShowSuggestions(suggestions.length > 0);
+        
+        if (suggestions.length > 0) {
+          setCoords([suggestions[0].lat, suggestions[0].lon]);
+        } else {
+          setCoords(null);
+        }
+      } catch (error) {
+        console.error('Address search error:', error);
+        setAddressSuggestions([]);
+        setCoords(null);
+      } finally {
+        setSearchingAddresses(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [eventData.location]);
 
   const loadEventData = async (id) => {
     try {
@@ -72,8 +112,23 @@ export default function EventCreationPage() {
           date: dateStr,
           time: timeStr,
           location: data.address || '',
-          capacity: data.capacity || ''
+          capacity: data.capacity || '',
+          eventType: data.type || data.genre || ''
         });
+
+        setAttendeesCount(typeof data.attendees === 'number' ? data.attendees : 0);
+
+        // Load existing coords if available
+        if (data.coords) {
+          if (Array.isArray(data.coords) && data.coords.length === 2) {
+            setCoords(data.coords);
+          } else if (typeof data.coords === 'string') {
+            const parts = data.coords.split(/[,\s]+/).map(p => p.trim()).filter(Boolean);
+            if (parts.length >= 2) {
+              setCoords([parseFloat(parts[0]), parseFloat(parts[1])]);
+            }
+          }
+        }
 
         if (data.imageUrl) {
           setImagePreview(data.imageUrl);
@@ -96,6 +151,16 @@ export default function EventCreationPage() {
       ...prev,
       [name]: value
     }));
+  };
+
+  const handleSelectAddress = (suggestion) => {
+    setEventData(prev => ({
+      ...prev,
+      location: suggestion.address
+    }));
+    setCoords([suggestion.lat, suggestion.lon]);
+    setShowSuggestions(false);
+    setAddressSuggestions([]);
   };
 
   const handleImageChange = (e) => {
@@ -129,8 +194,8 @@ export default function EventCreationPage() {
     setSuccessMessage('');
 
     // Validation
-    if (!eventData.title || !eventData.date || !eventData.time || !eventData.location) {
-      setErrorMessage('Please fill in all required fields');
+    if (!eventData.title || !eventData.date || !eventData.time || !eventData.location || !eventData.eventType) {
+      setErrorMessage('Please fill in all required fields (title, date, time, location, and event type)');
       return;
     }
 
@@ -151,10 +216,13 @@ export default function EventCreationPage() {
         date: dateTime,
         address: eventData.location,
         capacity: eventData.capacity ? parseInt(eventData.capacity) : null,
+        type: eventData.eventType || null,
+        coords: coords || null,
         managerId: user.uid,
         managerEmail: user.email,
         permitted: null, // Set to null for pending approval
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        attendees: attendeesCount ?? 0,
       };
 
       // Upload image to Firebase Storage if a new image file is selected
@@ -252,7 +320,8 @@ export default function EventCreationPage() {
               permitted: false,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
-              imageUrl: eventItem.imageUrl || null
+              imageUrl: eventItem.imageUrl || null,
+              attendees: eventItem.attendees ? parseInt(eventItem.attendees) : 0,
             };
 
             await addDoc(collection(db, 'events'), eventPayload);
@@ -418,6 +487,35 @@ export default function EventCreationPage() {
             rows="4"
           />
 
+          <select
+            name="eventType"
+            value={eventData.eventType}
+            onChange={handleInputChange}
+            className="event-type-select"
+          >
+            <option value="">Select Event Type *</option>
+            <option value="pop">Pop</option>
+            <option value="rock">Rock</option>
+            <option value="rap">Rap</option>
+            <option value="hip-hop">Hip-Hop</option>
+            <option value="jazz">Jazz</option>
+            <option value="classical">Classical</option>
+            <option value="electronic">Electronic</option>
+            <option value="country">Country</option>
+            <option value="rnb">R&B</option>
+            <option value="concert">Concert</option>
+            <option value="club-night">Club Night</option>
+            <option value="festival">Festival</option>
+            <option value="conference">Conference</option>
+            <option value="workshop">Workshop</option>
+            <option value="networking">Networking</option>
+            <option value="exhibition">Exhibition</option>
+            <option value="theater">Theater</option>
+            <option value="comedy-show">Comedy Show</option>
+            <option value="sports-event">Sports Event</option>
+            <option value="other">Other</option>
+          </select>
+
           <input
             type="date"
             name="date"
@@ -432,13 +530,45 @@ export default function EventCreationPage() {
             onChange={handleInputChange}
           />
 
-          <input
-            type="text"
-            name="location"
-            placeholder="Location *"
-            value={eventData.location}
-            onChange={handleInputChange}
-          />
+          <div className="location-autocomplete">
+            <input
+              type="text"
+              name="location"
+              placeholder="Location *"
+              value={eventData.location}
+              onChange={handleInputChange}
+              onFocus={() => setShowSuggestions(addressSuggestions.length > 0)}
+              autoComplete="off"
+            />
+            
+            {showSuggestions && addressSuggestions.length > 0 && (
+              <div className="address-suggestions">
+                {addressSuggestions.map((suggestion, index) => (
+                  <div
+                    key={index}
+                    className="suggestion-item"
+                    onClick={() => handleSelectAddress(suggestion)}
+                  >
+                    {suggestion.address}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {eventData.location && (
+            <div className="coords-display">
+              {searchingAddresses ? (
+                <span className="coords-loading">Searching addresses...</span>
+              ) : coords ? (
+                <span className="coords-success">
+                  Coordinates: {coords[0].toFixed(6)}, {coords[1].toFixed(6)}
+                </span>
+              ) : (
+                <span className="coords-error">Could not find coordinates</span>
+              )}
+            </div>
+          )}
 
           <input
             type="number"

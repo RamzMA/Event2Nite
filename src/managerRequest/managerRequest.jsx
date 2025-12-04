@@ -11,6 +11,7 @@ function ManagerRequestPage() {
     const { user, loading } = useAuth() || {};
     const navigate = useNavigate();
     const [name, setName] = useState("");
+    const [organiserName, setOrganiserName] = useState("");
     const [email, setEmail] = useState("");
     const [reason, setReason] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -39,6 +40,7 @@ function ManagerRequestPage() {
                         const docData = snap.docs[0].data();
                         setExistingRequest(docData);
                         setName(docData.name || user.displayName || "");
+                        setOrganiserName(docData.organiserName || "");
                         setEmail(docData.email || user.email || "");
                         setReason(docData.reason || "");
                         setMessage({ type: "success", text: "You already submitted a request. Editing is disabled." });
@@ -66,6 +68,7 @@ function ManagerRequestPage() {
 
     const validate = () => {
         if (!name.trim()) return "Please enter your name.";
+        if (!organiserName.trim()) return "Please enter an organiser name.";
         if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) return "Please enter a valid email.";
         if (!reason.trim()) return "Please provide a reason.";
         return null;
@@ -85,6 +88,7 @@ function ManagerRequestPage() {
         try {
             await addDoc(collection(db, "managerRequest"), {
                 name: name.trim(),
+                organiserName: organiserName.trim(),
                 email: email.trim(),
                 reason: reason.trim(),
             });
@@ -124,6 +128,19 @@ function ManagerRequestPage() {
                             onChange={(e) => setName(e.target.value)}
                             readOnly={!!existingRequest}
                             placeholder="Your full name"
+                            required
+                            disabled={checking}
+                        />
+                    </label>
+
+                    <label>
+                        Organiser Name
+                        <input
+                            type="text"
+                            value={organiserName}
+                            onChange={(e) => setOrganiserName(e.target.value)}
+                            readOnly={!!existingRequest}
+                            placeholder="The name that will appear as organiser on events"
                             required
                             disabled={checking}
                         />

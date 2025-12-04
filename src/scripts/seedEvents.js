@@ -59,6 +59,7 @@ async function seedEvents() {
         managerId,
         managerEmail,
         permitted: true,
+        attendees: 0,
 
         // TIMESTAMPS
         createdAt: Timestamp.now(),

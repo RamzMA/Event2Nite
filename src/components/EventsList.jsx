@@ -8,12 +8,27 @@ import eventCardImage from '../assets/placeholder-image.jpg';
 const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [managerData, setManagerData] = useState({});
 
     useEffect(() => {
         const fetchEvents = async () => {
             try {
                 const snapshot = await getDocs(query(collection(db, 'events'), where('permitted', '==', true)));
                 setEvents(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
+                
+                // Fetch manager data from managerPriv
+                const managerSnapshot = await getDocs(collection(db, 'managerPriv'));
+                const managerMap = {};
+                managerSnapshot.docs.forEach(doc => {
+                    const data = doc.data();
+                    if (data.email) {
+                        managerMap[data.email] = {
+                            name: data.name,
+                            organiserName: data.organiserName
+                        };
+                    }
+                });
+                setManagerData(managerMap);
             } catch (e) {
                 console.error('Failed to load events:', e);
             } finally {
@@ -69,16 +84,11 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
                         <div className="event-content">
                             <h2>{event.name || event.title || 'Untitled Event'}</h2>
                             <p>
-                                <strong>Organiser:</strong> {event.organiser || 'Unknown'}
+                                <strong>Organiser:</strong> {managerData[event.managerEmail]?.organiserName || event.organiser || 'Unknown'}
                             </p>
-                            {event.genre && (
+                            {(event.type || event.genre) && (
                                 <p>
-                                    <strong>Genre:</strong> {event.genre}
-                                </p>
-                            )}
-                            {event.type && (
-                                <p>
-                                    <strong>Type:</strong> {event.type}
+                                    <strong>Type:</strong> {event.type || event.genre}
                                 </p>
                             )}
                             {event.attendees != null && (
