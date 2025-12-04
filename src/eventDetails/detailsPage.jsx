@@ -20,20 +20,7 @@ import { app } from '../firebase.js';
 import NavBar from '../components/NavBar'; 
 import Footer from '../components/Footer';
 import dividerImage from '../assets/divider.png';
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import marker2x from 'leaflet/dist/images/marker-icon-2x.png';
-import marker from 'leaflet/dist/images/marker-icon.png';
-import shadow from 'leaflet/dist/images/marker-shadow.png';
-
-// Fix default icon paths
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: marker2x,
-  iconUrl: marker,
-  shadowUrl: shadow,
-});
+import EventMap from '../components/EventMap';
 
 const db = getFirestore(app);
 
@@ -214,17 +201,6 @@ function DetailsPage() {
     }
   };
 
-  // small helper component to recenter map when coords change
-  function Recenter({ center })
-  {
-    const map = useMap();
-    useEffect(() =>
-    {
-      if (center) map.setView(center, 13);
-    }, [center, map]);
-    return null;
-  }
-
   return (
     <div className="details-page">
       <NavBar />
@@ -239,22 +215,7 @@ function DetailsPage() {
             <h3>{eventData.time}</h3>
             <h3>{eventData.location}</h3>
             <div>
-              {coords ? (
-                <MapContainer center={coords} zoom={13} style={{ height: '320px', width: '100%' }}>
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  <Marker position={coords}>
-                    <Popup>
-                      {eventData.name || 'Event location'}
-                    </Popup>
-                  </Marker>
-                  <Recenter center={coords} />
-                </MapContainer>
-              ) : (
-                <p>Map not available (no coordinates).</p>
-              )}
+              <EventMap coords={coords} label={eventData.name || 'Event location'} />
             </div>
             <img src={dividerImage} alt="divider"/>
             <h3>Information regarding the event</h3>
