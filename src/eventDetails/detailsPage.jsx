@@ -43,12 +43,14 @@ function DetailsPage() {
     time: "",
     location: "",
     organiser: "",
+    organiserName: "",
     genre: "",
     information: ""
   });
   const [coords, setCoords] = useState(null); // [lat, lng]
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [managerEmail, setManagerEmail] = useState(null);
 
   // admin state + deleting state
   const [isAdmin, setIsAdmin] = useState(false);
@@ -107,12 +109,35 @@ function DetailsPage() {
               })
             : "";
 
+          // Store manager email for later query
+          const eventManagerEmail = data?.managerEmail || null;
+          setManagerEmail(eventManagerEmail);
+
+          // Fetch organiser name from managerPriv if managerEmail exists
+          let organiserName = data?.organiser ?? "";
+          if (eventManagerEmail) {
+            try {
+              const managerQuery = query(
+                collection(db, 'managerPriv'),
+                where('email', '==', eventManagerEmail)
+              );
+              const managerSnap = await getDocs(managerQuery);
+              if (!managerSnap.empty) {
+                const managerData = managerSnap.docs[0].data();
+                organiserName = managerData.organiserName || managerData.name || organiserName;
+              }
+            } catch (err) {
+              console.error('Error fetching manager data:', err);
+            }
+          }
+
           setEventData({
             name: data?.title ?? data?.name ?? "",
             date: formattedDate,
             time: formattedTime,
             location: data?.address ?? data?.location ?? data?.city ?? "",
             organiser: data?.organiser ?? "",
+            organiserName: organiserName,
             genre: data?.genre ?? "",
             information: data?.description ?? data?.type ?? ""
           });
@@ -219,7 +244,7 @@ function DetailsPage() {
             </div>
             <img src={dividerImage} alt="divider"/>
             <h3>Information regarding the event</h3>
-            <h4>Organiser: {eventData.organiser}</h4>
+            <h4>Organiser: {eventData.organiserName || eventData.organiser || 'Unknown'}</h4>
             <h4>Genre: {eventData.genre}</h4>
             <p>{eventData.information}</p>
             <img src={dividerImage} alt="divider"/>

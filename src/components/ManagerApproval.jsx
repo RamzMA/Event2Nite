@@ -20,7 +20,11 @@ function ManagerApproval() {
         setRequests(requests.filter(request => request.id !== requestId));
         const timeoutId = setTimeout(async () => {
             try {
-                await addDoc(collection(db, 'managerPriv'), { email: request.email });
+                await addDoc(collection(db, 'managerPriv'), { 
+                    email: request.email,
+                    name: request.name,
+                    organiserName: request.organiserName
+                });
                 await deleteDoc(doc(db, 'managerRequest', requestId));
                 setRecentAction(null);
             } catch (error) {
@@ -136,7 +140,22 @@ function ManagerApproval() {
             {showModal && (
                 <div className="modal-overlay">
                     <div className="modal">
-                        <p>{modalType === 'approve' ? 'Are you sure you want to approve this manager request? You can undo within 5 seconds.' : 'Are you sure you want to deny this manager request? This will delete the request, but you can undo within 5 seconds.'}</p>
+                        {(() => {
+                            const request = requests.find(r => r.id === selectedRequestId);
+                            return (
+                                <>
+                                    <h3>{modalType === 'approve' ? 'Approve Manager Request' : 'Deny Manager Request'}</h3>
+                                    {request && (
+                                        <div style={{ margin: '1rem 0', textAlign: 'left' }}>
+                                            <p><strong>Name:</strong> {request.name || 'Unnamed'}</p>
+                                            <p><strong>Organiser Name:</strong> {request.organiserName || 'Not provided'}</p>
+                                            <p><strong>Email:</strong> {request.email}</p>
+                                        </div>
+                                    )}
+                                    <p>{modalType === 'approve' ? 'Are you sure you want to approve this manager request? You can undo within 5 seconds.' : 'Are you sure you want to deny this manager request? This will delete the request, but you can undo within 5 seconds.'}</p>
+                                </>
+                            );
+                        })()}
                         <div className="modal-actions">
                             <button className="btn-confirm" onClick={handleConfirm}>Yes</button>
                             <button className="btn-cancel" onClick={handleCancel}>No</button>
@@ -149,8 +168,11 @@ function ManagerApproval() {
                     <div className="modal details-modal">
                         <h3>Manager Request Details</h3>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
-                        <h4>Name: {selectedDetailsRequest.name || 'Unnamed'}</h4>
-                        <h4>Email: {selectedDetailsRequest.email}</h4>
+                        <div style={{ marginBottom: '1rem' }}>
+                            <h4>Name: {selectedDetailsRequest.name || 'Unnamed'}</h4>
+                            <h4>Organiser Name: {selectedDetailsRequest.organiserName || 'Not provided'}</h4>
+                            <h4>Email: {selectedDetailsRequest.email}</h4>
+                        </div>
                         <p><strong>Reason:</strong> {selectedDetailsRequest.reason}</p>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <div className="modal-actions">

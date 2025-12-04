@@ -78,6 +78,7 @@ function EventsApproval() {
     const [recentAction, setRecentAction] = useState(null);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [selectedDetailsEvent, setSelectedDetailsEvent] = useState(null);
+    const [managerData, setManagerData] = useState({});
     const navigate = useNavigate();
 
     const selectedEventDate = selectedDetailsEvent ? toDate(selectedDetailsEvent.date) : null;
@@ -91,6 +92,7 @@ function EventsApproval() {
     const attendeesLabel = selectedDetailsEvent?.attendees ?? 0;
     const managerEmail = selectedDetailsEvent?.managerEmail || 'Unknown';
     const managerId = selectedDetailsEvent?.managerId || 'Unknown';
+    const organiserNameLabel = managerData[managerEmail]?.organiserName || selectedDetailsEvent?.organiser || 'Unknown';
     const permittedLabel = selectedDetailsEvent?.permitted === true
         ? 'Approved'
         : selectedDetailsEvent?.permitted === false
@@ -177,6 +179,20 @@ function EventsApproval() {
                 const querySnapshot = await getDocs(q);
                 const eventsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 setEvents(eventsList);
+                
+                // Fetch manager data from managerPriv
+                const managerSnapshot = await getDocs(collection(db, 'managerPriv'));
+                const managerMap = {};
+                managerSnapshot.docs.forEach(doc => {
+                    const data = doc.data();
+                    if (data.email) {
+                        managerMap[data.email] = {
+                            name: data.name,
+                            organiserName: data.organiserName
+                        };
+                    }
+                });
+                setManagerData(managerMap);
             } catch (error) {
                 console.error('Error fetching events:', error);
             } finally {
@@ -284,7 +300,7 @@ function EventsApproval() {
                         <EventDetailsMap event={selectedDetailsEvent} />
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <h4>Information regarding the event</h4>
-                        <p><strong>Organiser:</strong> {selectedDetailsEvent.organiser || 'No organiser'}</p>
+                        <p><strong>Organiser:</strong> {organiserNameLabel}</p>
                         <p><strong>Genre:</strong> {selectedDetailsEvent.genre || 'No genre'}</p>
                         <p>{selectedDetailsEvent.description || selectedDetailsEvent.type || 'No information'}</p>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
