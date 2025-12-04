@@ -14,8 +14,7 @@ deploy:
     - docker
   script:
     - npm ci
-    - npm install -g vercel
-    - vercel --prod --token=$VERCEL_TOKEN --yes
+    - npx vercel --prod --token=$VERCEL_TOKEN --yes
   only:
     - main
   environment:
