@@ -1,8 +1,72 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import './EventsApproval.css';
+import EventMap from './EventMap';
+const toDate = (val) => {
+    if (!val) return null;
+    if (typeof val?.toDate === 'function') return val.toDate();
+    return new Date(val);
+};
+
+const formatDate = (value, opts) => {
+    const date = toDate(value);
+    if (!date || Number.isNaN(date.getTime())) return null;
+    return date.toLocaleDateString(undefined, opts || { year: 'numeric', month: 'long', day: 'numeric' });
+};
+
+const formatDateTime = (value) => {
+    const date = toDate(value);
+    if (!date || Number.isNaN(date.getTime())) return null;
+    return date.toLocaleString();
+};
+
+const useCoords = (event) => {
+    return useMemo(() => {
+        if (!event) return null;
+        const rawCoords = event.coords;
+        if (Array.isArray(rawCoords) && rawCoords.length === 2) {
+            const [lat, lng] = rawCoords.map(Number);
+            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                return [lat, lng];
+            }
+        }
+
+        if (typeof rawCoords === 'string') {
+            const parts = rawCoords.split(/[\s,]+/).map((p) => p.trim()).filter(Boolean);
+            if (parts.length >= 2) {
+                const lat = parseFloat(parts[0]);
+                const lng = parseFloat(parts[1]);
+                if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                    return [lat, lng];
+                }
+            }
+        }
+
+        if (event.latitude != null && event.longitude != null) {
+            const lat = Number(event.latitude);
+            const lng = Number(event.longitude);
+            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                return [lat, lng];
+            }
+        }
+
+        return null;
+    }, [event]);
+};
+
+function EventDetailsMap({ event }) {
+    const coords = useCoords(event);
+    if (!coords) {
+        return <p className="modal-map-fallback">Map not available (no coordinates).</p>;
+    }
+    return (
+        <div className="modal-map">
+            <EventMap coords={coords} label={event?.name || 'Event location'} height={260} />
+        </div>
+    );
+}
 
 function EventsApproval() {
     const [events, setEvents] = useState([]);
@@ -15,6 +79,25 @@ function EventsApproval() {
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [selectedDetailsEvent, setSelectedDetailsEvent] = useState(null);
     const navigate = useNavigate();
+
+    const selectedEventDate = selectedDetailsEvent ? toDate(selectedDetailsEvent.date) : null;
+    const selectedEventDateLabel = selectedEventDate
+        ? selectedEventDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+        : 'No date';
+    const selectedEventTimeLabel = selectedEventDate
+        ? selectedEventDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+        : 'No time';
+    const capacityLabel = selectedDetailsEvent?.capacity ?? 'Not specified';
+    const attendeesLabel = selectedDetailsEvent?.attendees ?? 0;
+    const managerEmail = selectedDetailsEvent?.managerEmail || 'Unknown';
+    const managerId = selectedDetailsEvent?.managerId || 'Unknown';
+    const permittedLabel = selectedDetailsEvent?.permitted === true
+        ? 'Approved'
+        : selectedDetailsEvent?.permitted === false
+            ? 'Denied'
+            : 'Pending';
+    const createdAtLabel = selectedDetailsEvent ? formatDateTime(selectedDetailsEvent.createdAt) : null;
+    const updatedAtLabel = selectedDetailsEvent ? formatDateTime(selectedDetailsEvent.updatedAt) : null;
 
     const handleApprove = async (eventId) => {
         const event = events.find(e => e.id === eventId);
@@ -156,10 +239,49 @@ function EventsApproval() {
                     <div className="modal details-modal">
                         <h3>{selectedDetailsEvent.name || 'Event Details'}</h3>
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
-                        <h4>{selectedDetailsEvent.date ? new Date(selectedDetailsEvent.date.toDate ? selectedDetailsEvent.date.toDate() : selectedDetailsEvent.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'No date'}</h4>
-                        <h4>{selectedDetailsEvent.date ? new Date(selectedDetailsEvent.date.toDate ? selectedDetailsEvent.date.toDate() : selectedDetailsEvent.date).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : 'No time'}</h4>
-                        <h4>{selectedDetailsEvent.address || selectedDetailsEvent.location || 'No location'}</h4>
-                        <p>Map here</p>
+                        <div className="modal-field-grid">
+                            <div>
+                                <h4>Date</h4>
+                                <p>{selectedEventDateLabel}</p>
+                            </div>
+                            <div>
+                                <h4>Time</h4>
+                                <p>{selectedEventTimeLabel}</p>
+                            </div>
+                            <div>
+                                <h4>Location</h4>
+                                <p>{selectedDetailsEvent.address || selectedDetailsEvent.location || 'No location'}</p>
+                            </div>
+                            <div>
+                                <h4>Capacity</h4>
+                                <p>{capacityLabel}</p>
+                            </div>
+                            <div>
+                                <h4>Attendees</h4>
+                                <p>{attendeesLabel}</p>
+                            </div>
+                            <div>
+                                <h4>Permitted Status</h4>
+                                <p>{permittedLabel}</p>
+                            </div>
+                            <div>
+                                <h4>Manager Email</h4>
+                                <p>{managerEmail}</p>
+                            </div>
+                            <div>
+                                <h4>Manager ID</h4>
+                                <p className="modal-code">{managerId}</p>
+                            </div>
+                            <div>
+                                <h4>Created At</h4>
+                                <p>{createdAtLabel || '—'}</p>
+                            </div>
+                            <div>
+                                <h4>Updated At</h4>
+                                <p>{updatedAtLabel || '—'}</p>
+                            </div>
+                        </div>
+                        <EventDetailsMap event={selectedDetailsEvent} />
                         <img src="/src/assets/divider.png" alt="divider" className="modal-divider"/>
                         <h4>Information regarding the event</h4>
                         <p><strong>Organiser:</strong> {selectedDetailsEvent.organiser || 'No organiser'}</p>
