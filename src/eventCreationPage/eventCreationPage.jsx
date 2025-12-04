@@ -13,6 +13,7 @@ export default function EventCreationPage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [isEditMode, setIsEditMode] = useState(false);
+  const [attendeesCount, setAttendeesCount] = useState(0);
   
   const [eventData, setEventData] = useState({
     title: '',
@@ -74,6 +75,8 @@ export default function EventCreationPage() {
           location: data.address || '',
           capacity: data.capacity || ''
         });
+
+        setAttendeesCount(typeof data.attendees === 'number' ? data.attendees : 0);
 
         if (data.imageUrl) {
           setImagePreview(data.imageUrl);
@@ -154,7 +157,8 @@ export default function EventCreationPage() {
         managerId: user.uid,
         managerEmail: user.email,
         permitted: null, // Set to null for pending approval
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        attendees: attendeesCount ?? 0,
       };
 
       // Upload image to Firebase Storage if a new image file is selected
@@ -252,7 +256,8 @@ export default function EventCreationPage() {
               permitted: false,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
-              imageUrl: eventItem.imageUrl || null
+              imageUrl: eventItem.imageUrl || null,
+              attendees: eventItem.attendees ? parseInt(eventItem.attendees) : 0,
             };
 
             await addDoc(collection(db, 'events'), eventPayload);
