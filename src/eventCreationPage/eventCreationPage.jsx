@@ -315,6 +315,8 @@ export default function EventCreationPage() {
               date: dateTime,
               address: eventItem.location,
               capacity: eventItem.capacity ? parseInt(eventItem.capacity) : null,
+              type: eventItem.eventType || eventItem.type || null,
+              organiser: eventItem.organiser || user.displayName || user.email || 'Unknown',
               managerId: user.uid,
               managerEmail: user.email,
               permitted: false,
@@ -356,20 +358,45 @@ export default function EventCreationPage() {
   const downloadTemplate = () => {
     const template = [
       {
-        title: "Sample Event 1",
-        description: "This is a sample event description",
-        date: "2025-12-31",
+        title: "Summer Music Festival 2025",
+        description: "Join us for an incredible day of live music featuring top artists from around the world. Food trucks, drinks, and good vibes guaranteed!",
+        date: "2025-07-15",
         time: "18:00",
-        location: "Sample Venue, City, Country",
-        capacity: 100,
-        imageUrl: "https://example.com/image.jpg"
+        location: "Central Park, New York, USA",
+        eventType: "festival",
+        capacity: 5000,
+        imageUrl: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
+        attendees: 0
       },
       {
-        title: "Sample Event 2",
-        description: "Another event description",
+        title: "Tech Conference 2025",
+        description: "Annual technology conference featuring keynote speakers, workshops, and networking opportunities for developers and tech enthusiasts.",
+        date: "2025-09-22",
+        time: "09:00",
+        location: "Convention Center, San Francisco, USA",
+        eventType: "conference",
+        capacity: 1000,
+        imageUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+        attendees: 0
+      },
+      {
+        title: "Jazz Night at Blue Note",
+        description: "An intimate evening of smooth jazz performed by local and international artists in an iconic venue.",
         date: "2026-01-15T19:30:00",
-        location: "Another Venue",
-        capacity: 200
+        location: "Blue Note Jazz Club, Manhattan, New York",
+        eventType: "jazz",
+        capacity: 200,
+        attendees: 0
+      },
+      {
+        title: "Comedy Show - Stand Up Special",
+        description: "Laugh out loud with top comedians performing their best material. Adults only, 18+.",
+        date: "2025-12-05",
+        time: "20:00",
+        location: "Comedy Store, Los Angeles, USA",
+        eventType: "comedy-show",
+        capacity: 300,
+        imageUrl: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca"
       }
     ];
     
@@ -442,13 +469,15 @@ export default function EventCreationPage() {
               <h3>Bulk Import Events</h3>
               <p>Upload a JSON file containing multiple events. Each event should have:</p>
               <ul>
-                <li><strong>title</strong> (required)</li>
-                <li><strong>date</strong> (required, format: YYYY-MM-DD or ISO string)</li>
-                <li><strong>location</strong> (required)</li>
-                <li>time (optional, format: HH:MM)</li>
-                <li>description (optional)</li>
-                <li>capacity (optional, number)</li>
-                <li>imageUrl (optional, URL string)</li>
+                <li><strong>title</strong> (required) - Event name</li>
+                <li><strong>date</strong> (required) - Format: YYYY-MM-DD or ISO string</li>
+                <li><strong>location</strong> (required) - Full address or venue name</li>
+                <li><strong>time</strong> (optional) - Format: HH:MM (24-hour)</li>
+                <li><strong>description</strong> (optional) - Event details</li>
+                <li><strong>eventType</strong> (optional) - pop, rock, rap, jazz, concert, festival, conference, etc.</li>
+                <li><strong>capacity</strong> (optional) - Maximum number of attendees</li>
+                <li><strong>imageUrl</strong> (optional) - Direct URL to event image</li>
+                <li><strong>attendees</strong> (optional) - Current number of attendees (default: 0)</li>
               </ul>
               <button onClick={downloadTemplate} className="download-template-btn">
                 Download Template

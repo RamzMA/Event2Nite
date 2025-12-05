@@ -32,18 +32,18 @@ async function seedEvents() {
   ];
 
   const managerId = "IDZcdSvJYmQY3L1EC5hKvCEFkc93";
-  const managerEmail = "regularuser@test.test";
+  const managerEmail = "ramzahmedm@gmail.com";
 
   try {
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= 10; i++) {
       const genre = genres[Math.floor(Math.random() * genres.length)];
       const address = locations[Math.floor(Math.random() * locations.length)];
       const imageUrl = imageUrls[Math.floor(Math.random() * imageUrls.length)];
       const date = new Date(
-        2025 + Math.floor(Math.random() * 3), 
-        Math.floor(Math.random() * 12),     
-        Math.floor(Math.random() * 28) + 1, 
-        18 + (Math.floor(Math.random() * 4))
+        2025 + Math.floor(Math.random() * 3),
+        Math.floor(Math.random() * 12),
+        Math.floor(Math.random() * 28) + 1,
+        18 + Math.floor(Math.random() * 4)
       );
 
       const event = {
@@ -54,14 +54,10 @@ async function seedEvents() {
         address,
         capacity: Math.floor(Math.random() * 9000) + 200,
         imageUrl,
-
-        // MANAGER DETAILS
         managerId,
         managerEmail,
         permitted: true,
         attendees: 0,
-
-        // TIMESTAMPS
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
       };
@@ -70,9 +66,9 @@ async function seedEvents() {
       console.log(`🔥 Added ${event.name}`);
     }
 
-    console.log("Done! 100 events added successfully!");
+    console.log("🎉 Done! 10 events added successfully!");
   } catch (error) {
-    console.error("❌ Error adding events:", error);
+    console.error(" Error adding events:", error);
   }
 }
 

@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Summer Music Festival 2025",
+    "description": "Join us for an incredible day of live music featuring top artists from around the world. Food trucks, drinks, and amazing performances all day long!",
+    "date": "2025-07-20",
+    "time": "14:00",
+    "location": "Central Park, New York, USA",
+    "eventType": "festival",
+    "capacity": 5000,
+    "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
+    "attendees": 0
+  },
+  {
+    "title": "Tech Innovation Conference 2025",
+    "description": "Annual technology conference featuring keynote speakers from leading tech companies, hands-on workshops, and networking opportunities for developers and entrepreneurs.",
+    "date": "2025-09-15",
+    "time": "09:00",
+    "location": "Moscone Center, San Francisco, USA",
+    "eventType": "conference",
+    "capacity": 2000,
+    "imageUrl": "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+    "attendees": 0
+  },
+  {
+    "title": "Jazz Night at Blue Note",
+    "description": "An intimate evening of smooth jazz performed by world-renowned musicians. Enjoy classic cocktails and exceptional live music in an iconic venue.",
+    "date": "2025-12-10",
+    "time": "20:00",
+    "location": "Blue Note Jazz Club, Manhattan, New York",
+    "eventType": "jazz",
+    "capacity": 200,
+    "imageUrl": "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f",
+    "attendees": 0
+  },
+  {
+    "title": "Comedy Night - Stand Up Special",
+    "description": "Laugh out loud with top comedians performing their best material. Adults only, 18+. Limited seating available!",
+    "date": "2026-01-22",
+    "time": "21:00",
+    "location": "Comedy Store, Los Angeles, USA",
+    "eventType": "comedy-show",
+    "capacity": 300,
+    "imageUrl": "https://images.unsplash.com/photo-1585699324551-f6c309eedeca",
+    "attendees": 0
+  },
+  {
+    "title": "Electronic Dance Music Night",
+    "description": "The biggest EDM event of the year featuring international DJs and stunning light shows. Dance until dawn!",
+    "date": "2025-08-30",
+    "time": "22:00",
+    "location": "Brooklyn Warehouse, Brooklyn, New York",
+    "eventType": "electronic",
+    "capacity": 1500,
+    "imageUrl": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3",
+    "attendees": 0
+  },
+  {
+    "title": "Rock Legends Reunion Tour",
+    "description": "Classic rock bands reunite for one epic night. Relive the greatest hits from the golden era of rock and roll.",
+    "date": "2025-10-05",
+    "time": "19:00",
+    "location": "Madison Square Garden, New York, USA",
+    "eventType": "rock",
+    "capacity": 8000,
+    "imageUrl": "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee",
+    "attendees": 0
+  },
+  {
+    "title": "Hip-Hop Block Party 2025",
+    "description": "Street culture meets live music at this outdoor hip-hop celebration. Featuring up-and-coming artists and legendary performers.",
+    "date": "2025-06-18",
+    "time": "16:00",
+    "location": "Prospect Park, Brooklyn, New York",
+    "eventType": "hip-hop",
+    "capacity": 3000,
+    "imageUrl": "https://images.unsplash.com/photo-1571330735066-03aaa9429d89",
+    "attendees": 0
+  },
+  {
+    "title": "Art & Design Exhibition",
+    "description": "Contemporary art exhibition showcasing works from emerging and established artists. Interactive installations and live painting demonstrations.",
+    "date": "2025-11-12",
+    "time": "10:00",
+    "location": "Museum of Modern Art, New York, USA",
+    "eventType": "exhibition",
+    "capacity": 500,
+    "imageUrl": "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b",
+    "attendees": 0
+  },
+  {
+    "title": "Networking Mixer for Entrepreneurs",
+    "description": "Connect with fellow entrepreneurs, investors, and innovators. Enjoy complimentary refreshments while making valuable business connections.",
+    "date": "2026-02-28",
+    "time": "18:30",
+    "location": "WeWork Times Square, New York, USA",
+    "eventType": "networking",
+    "capacity": 150,
+    "attendees": 0
+  },
+  {
+    "title": "Broadway Theater: Hamilton",
+    "description": "Experience the groundbreaking musical phenomenon that tells the story of American founding father Alexander Hamilton through revolutionary hip-hop and R&B music.",
+    "date": "2025-12-31",
+    "time": "20:00",
+    "location": "Richard Rodgers Theatre, Broadway, New York",
+    "eventType": "theater",
+    "capacity": 1319,
+    "imageUrl": "https://images.unsplash.com/photo-1503095396549-807759245b35",
+    "attendees": 0
+  }
+]

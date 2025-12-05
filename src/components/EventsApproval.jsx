@@ -175,7 +175,7 @@ function EventsApproval() {
     useEffect(() => {
         const fetchUnpermittedEvents = async () => {
             try {
-                const q = query(collection(db, 'events'), where('permitted', '==', null));
+                const q = query(collection(db, 'events'), where('permitted', '==', false));
                 const querySnapshot = await getDocs(q);
                 const eventsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 setEvents(eventsList);
