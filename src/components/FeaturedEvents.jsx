@@ -1,12 +1,120 @@
-import './EventSection.css'
+import { useState, useEffect } from 'react';
+import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
+import { db } from '../firebase';
+import { Link } from 'react-router-dom';
+import './EventSection.css';
 
 function FeaturedEvents() {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeaturedEvents = async () => {
+      try {
+        // Try with composite query first
+        let q = query(
+          collection(db, 'events'),
+          where('permitted', '==', true),
+          orderBy('capacity', 'desc'),
+          limit(6)
+        );
+        
+        let querySnapshot;
+        try {
+          querySnapshot = await getDocs(q);
+        } catch (indexError) {
+          console.warn('Composite query failed, trying simpler query:', indexError);
+          // Fallback to simpler query without orderBy
+          q = query(
+            collection(db, 'events'),
+            where('permitted', '==', true),
+            limit(6)
+          );
+          querySnapshot = await getDocs(q);
+        }
+        
+        const eventsList = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        // Sort by capacity client-side
+        eventsList.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
+        
+        console.log('Featured events loaded:', eventsList.length);
+        setEvents(eventsList);
+      } catch (error) {
+        console.error('Error fetching featured events:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeaturedEvents();
+  }, []);
+
+  const formatDate = (date) => {
+    if (!date) return 'TBA';
+    const dateObj = date.toDate ? date.toDate() : new Date(date);
+    return dateObj.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="section-box">
+        <h2 className="section-title">🌟 Featured Events</h2>
+        <p className="loading-text">Loading events...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="section-box" role="region" aria-labelledby="featured-events-title">
-      <h3 id="featured-events-title" className="section-title">Featured events</h3>
-      {/* Future: render featured event cards here */}
+    <div className="section-container">
+      <div className="section-header">
+        <h2 className="section-main-title">🌟 Featured Events</h2>
+        <Link to="/events" className="view-all-link">View All →</Link>
+      </div>
+      
+      {events.length === 0 ? (
+        <div className="section-box">
+          <p className="no-events-text">No featured events available at the moment.</p>
+        </div>
+      ) : (
+        <div className="events-grid">
+          {events.map(event => (
+            <Link to={`/events/${event.id}`} key={event.id} className="event-card">
+              <div className="event-image">
+                {event.imageUrl ? (
+                  <img src={event.imageUrl} alt={event.name} />
+                ) : (
+                  <div className="event-image-placeholder">
+                    <span>📅</span>
+                  </div>
+                )}
+                {event.capacity && (
+                  <span className="event-badge">{event.capacity} seats</span>
+                )}
+              </div>
+              <div className="event-info">
+                <h3 className="event-title">{event.name || 'Untitled Event'}</h3>
+                <p className="event-date">📅 {formatDate(event.date)}</p>
+                {event.address && (
+                  <p className="event-location">📍 {event.address}</p>
+                )}
+                {event.type && (
+                  <span className="event-type-tag">{event.type}</span>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
-  )
+  );
 }
 
-export default FeaturedEvents
+export default FeaturedEvents;

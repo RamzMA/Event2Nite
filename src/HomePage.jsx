@@ -9,17 +9,27 @@ function HomePage() {
   return (
     <div className="home-page">
       <NavBar />
-      <div className="home-content">
-        <h1>Welcome to Event2Nite</h1>
-        <p>Discover amazing events happening tonight!</p>
-
-        <SearchBar />
-
-        <div className="home-sections">
-          <FeaturedEvents />
-          <NewestEvents />
+      
+      {/* Hero Section */}
+      <div className="hero-section">
+        <div className="hero-content">
+          <h1 className="hero-title">Discover Amazing Events</h1>
+          <p className="hero-subtitle">Find the perfect event happening tonight in your city</p>
+          <SearchBar />
         </div>
       </div>
+
+      {/* Main Content */}
+      <div className="home-content">
+        <section className="events-section">
+          <FeaturedEvents />
+        </section>
+        
+        <section className="events-section">
+          <NewestEvents />
+        </section>
+      </div>
+      
       <Footer />
     </div>
   )
