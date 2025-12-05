@@ -90,7 +90,7 @@ function NewestEvents() {
       ) : (
         <div className="newest-events-grid">
           {events.map(event => (
-            <Link to={`/events/${event.id}`} key={event.id} className="newest-event-card">
+            <Link to={`/details/${event.id}`} key={event.id} className="newest-event-card">
               <div className="newest-event-image">
                 {event.imageUrl ? (
                   <img src={event.imageUrl} alt={event.name} />

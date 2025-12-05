@@ -86,7 +86,7 @@ function FeaturedEvents() {
       ) : (
         <div className="featured-events-grid">
           {events.map(event => (
-            <Link to={`/events/${event.id}`} key={event.id} className="featured-event-card">
+            <Link to={`/details/${event.id}`} key={event.id} className="featured-event-card">
               <div className="featured-event-image">
                 {event.imageUrl ? (
                   <img src={event.imageUrl} alt={event.name} />
