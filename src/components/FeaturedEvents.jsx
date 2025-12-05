@@ -96,7 +96,7 @@ function FeaturedEvents() {
                   </div>
                 )}
                 {event.capacity && (
-                  <span className="featured-event-badge">{event.capacity} seats</span>
+                  <span className="featured-event-badge">{event.capacity} Capacity </span>
                 )}
               </div>
               <div className="featured-event-info">
