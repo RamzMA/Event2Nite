@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Link } from 'react-router-dom';
-import './EventSection.css';
+import './NewestEvents.css';
 
 function NewestEvents() {
   const [events, setEvents] = useState([]);
@@ -16,7 +16,7 @@ function NewestEvents() {
           collection(db, 'events'),
           where('permitted', '==', true),
           orderBy('createdAt', 'desc'),
-          limit(6)
+          limit(3)
         );
         
         let querySnapshot;
@@ -28,7 +28,7 @@ function NewestEvents() {
           q = query(
             collection(db, 'events'),
             where('permitted', '==', true),
-            limit(6)
+            limit(3)
           );
           querySnapshot = await getDocs(q);
         }
@@ -69,46 +69,46 @@ function NewestEvents() {
 
   if (loading) {
     return (
-      <div className="section-box">
-        <h2 className="section-title">✨ Newest Events</h2>
-        <p className="loading-text">Loading events...</p>
+      <div className="newest-section-container">
+        <div className="newest-section-header">
+          <h2 className="newest-section-title">✨ Newest Events</h2>
+        </div>
+        <p className="newest-loading-text">Loading events...</p>
       </div>
     );
   }
 
   return (
-    <div className="section-container">
-      <div className="section-header">
-        <h2 className="section-main-title">✨ Newest Events</h2>
-        <Link to="/events" className="view-all-link">View All →</Link>
+    <div className="newest-section-container">
+      <div className="newest-section-header">
+        <h2 className="newest-section-title">✨ Newest Events</h2>
+        <Link to="/events" className="newest-view-all-link">View All →</Link>
       </div>
       
       {events.length === 0 ? (
-        <div className="section-box">
-          <p className="no-events-text">No new events available at the moment.</p>
-        </div>
+        <p className="newest-no-events-text">No new events available at the moment.</p>
       ) : (
-        <div className="events-grid">
+        <div className="newest-events-grid">
           {events.map(event => (
-            <Link to={`/events/${event.id}`} key={event.id} className="event-card">
-              <div className="event-image">
+            <Link to={`/events/${event.id}`} key={event.id} className="newest-event-card">
+              <div className="newest-event-image">
                 {event.imageUrl ? (
                   <img src={event.imageUrl} alt={event.name} />
                 ) : (
-                  <div className="event-image-placeholder">
+                  <div className="newest-event-image-placeholder">
                     <span>📅</span>
                   </div>
                 )}
-                <span className="event-badge new-badge">NEW</span>
+                <span className="newest-event-badge">NEW</span>
               </div>
-              <div className="event-info">
-                <h3 className="event-title">{event.name || 'Untitled Event'}</h3>
-                <p className="event-date">📅 {formatDate(event.date)}</p>
+              <div className="newest-event-info">
+                <h3 className="newest-event-title">{event.name || 'Untitled Event'}</h3>
+                <p className="newest-event-date">📅 {formatDate(event.date)}</p>
                 {event.address && (
-                  <p className="event-location">📍 {event.address}</p>
+                  <p className="newest-event-location">📍 {event.address}</p>
                 )}
                 {event.type && (
-                  <span className="event-type-tag">{event.type}</span>
+                  <span className="newest-event-type-tag">{event.type}</span>
                 )}
               </div>
             </Link>

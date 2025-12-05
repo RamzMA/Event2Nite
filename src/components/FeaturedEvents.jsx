@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Link } from 'react-router-dom';
-import './EventSection.css';
+import './FeaturedEvents.css';
 
 function FeaturedEvents() {
   const [events, setEvents] = useState([]);
@@ -16,7 +16,7 @@ function FeaturedEvents() {
           collection(db, 'events'),
           where('permitted', '==', true),
           orderBy('capacity', 'desc'),
-          limit(6)
+          limit(3)
         );
         
         let querySnapshot;
@@ -28,7 +28,7 @@ function FeaturedEvents() {
           q = query(
             collection(db, 'events'),
             where('permitted', '==', true),
-            limit(6)
+            limit(3)
           );
           querySnapshot = await getDocs(q);
         }
@@ -65,48 +65,48 @@ function FeaturedEvents() {
 
   if (loading) {
     return (
-      <div className="section-box">
-        <h2 className="section-title">🌟 Featured Events</h2>
-        <p className="loading-text">Loading events...</p>
+      <div className="featured-section-container">
+        <div className="featured-section-header">
+          <h2 className="featured-section-title">🌟 Featured Events</h2>
+        </div>
+        <p className="featured-loading-text">Loading events...</p>
       </div>
     );
   }
 
   return (
-    <div className="section-container">
-      <div className="section-header">
-        <h2 className="section-main-title">🌟 Featured Events</h2>
-        <Link to="/events" className="view-all-link">View All →</Link>
+    <div className="featured-section-container">
+      <div className="featured-section-header">
+        <h2 className="featured-section-title">🌟 Featured Events</h2>
+        <Link to="/events" className="featured-view-all-link">View All →</Link>
       </div>
       
       {events.length === 0 ? (
-        <div className="section-box">
-          <p className="no-events-text">No featured events available at the moment.</p>
-        </div>
+        <p className="featured-no-events-text">No featured events available at the moment.</p>
       ) : (
-        <div className="events-grid">
+        <div className="featured-events-grid">
           {events.map(event => (
-            <Link to={`/events/${event.id}`} key={event.id} className="event-card">
-              <div className="event-image">
+            <Link to={`/events/${event.id}`} key={event.id} className="featured-event-card">
+              <div className="featured-event-image">
                 {event.imageUrl ? (
                   <img src={event.imageUrl} alt={event.name} />
                 ) : (
-                  <div className="event-image-placeholder">
+                  <div className="featured-event-image-placeholder">
                     <span>📅</span>
                   </div>
                 )}
                 {event.capacity && (
-                  <span className="event-badge">{event.capacity} seats</span>
+                  <span className="featured-event-badge">{event.capacity} seats</span>
                 )}
               </div>
-              <div className="event-info">
-                <h3 className="event-title">{event.name || 'Untitled Event'}</h3>
-                <p className="event-date">📅 {formatDate(event.date)}</p>
+              <div className="featured-event-info">
+                <h3 className="featured-event-title">{event.name || 'Untitled Event'}</h3>
+                <p className="featured-event-date">📅 {formatDate(event.date)}</p>
                 {event.address && (
-                  <p className="event-location">📍 {event.address}</p>
+                  <p className="featured-event-location">📍 {event.address}</p>
                 )}
                 {event.type && (
-                  <span className="event-type-tag">{event.type}</span>
+                  <span className="featured-event-type-tag">{event.type}</span>
                 )}
               </div>
             </Link>
