@@ -14,13 +14,11 @@ function LoginPage() {
   const [error, setError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
-  // Load remembered email/password
+  // Load remembered email
   useEffect(() => {
     const savedEmail = localStorage.getItem('rememberedEmail');
-    const savedPassword = localStorage.getItem('rememberedPassword');
-    if (savedEmail && savedPassword) {
+    if (savedEmail) {
       setEmail(savedEmail);
-      setPassword(savedPassword);
       setRememberMe(true);
     }
   }, []);
@@ -55,10 +53,8 @@ function LoginPage() {
 
       if (rememberMe) {
         localStorage.setItem('rememberedEmail', email);
-        localStorage.setItem('rememberedPassword', password);
       } else {
         localStorage.removeItem('rememberedEmail');
-        localStorage.removeItem('rememberedPassword');
       }
 
   navigate('/');
@@ -141,9 +137,6 @@ function LoginPage() {
               <div className="social-buttons">
                 <button type="button" className="social-btn google" onClick={googleLogin}>
                   Google
-                </button>
-                <button type="button" className="social-btn guestAccount" onClick={() => navigate('/loggedIn')}>
-                  Guest Account
                 </button>
               </div>
             </div>
