@@ -142,9 +142,6 @@ function LoginPage() {
                 <button type="button" className="social-btn google" onClick={googleLogin}>
                   Google
                 </button>
-                <button type="button" className="social-btn guestAccount" onClick={() => navigate('/loggedIn')}>
-                  Guest Account
-                </button>
               </div>
             </div>
           </div>
