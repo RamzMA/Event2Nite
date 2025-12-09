@@ -1,5 +1,7 @@
 import { useState } from "react";
 import "./ForgotPasswordPage.css";
+import NavBar from "../components/NavBar.jsx";
+import Footer from "../components/Footer.jsx";
 import { app } from "../firebase.js";
 import { getAuth, sendPasswordResetEmail } from "firebase/auth";
 import { Link } from "react-router-dom";
@@ -32,23 +34,7 @@ function ForgotPasswordPage() {
 
   return (
     <>
-      {/* Navbar */}
-      <div className="navBar">
-        <h2 className="navBarTitle">Event2Nite</h2>
-        <div className="navBarButtons">
-          <button className="navBarButton left">
-            <Link to="/register">Sign Up</Link>
-          </button>
-          <button className="navBarButton">
-            <Link to="/login">Sign In</Link>
-          </button>
-          <button className="navBarButton right">
-            <Link to="/managerportal">Manager Portal</Link>
-          </button>
-        </div>
-      </div>
-
-      {/*Page content */}
+      <NavBar />
       <div className="forgot-page">
         <div className="overAllDiv">
           <h1>Forgot Password</h1>
@@ -78,6 +64,7 @@ function ForgotPasswordPage() {
           </div>
         </div>
       </div>
+      <Footer />
     </>
   );
 }
