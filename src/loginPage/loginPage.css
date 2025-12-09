@@ -87,7 +87,7 @@ input#email, input#password {
 }
 
 /* Styles for the login button */
-.login-button {
+.login-page .login-button {
   width: 100%;
   padding: 16px;
   background-color: #0477f2;
@@ -102,13 +102,13 @@ input#email, input#password {
   margin-top: 10px;
 }
 
-.login-button:hover {
+.login-page .login-button:hover {
   background-color: #0359b8;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(4, 119, 242, 0.4);
 }
 
-.login-button:active {
+.login-page .login-button:active {
   transform: translateY(0);
 }
 
