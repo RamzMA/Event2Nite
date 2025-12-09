@@ -1,22 +1,21 @@
 .events-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	grid-template-columns: repeat(3, 1fr);
 	gap: 1rem;
 }
 
 .event-item {
-	background: rgba(255, 255, 255, 0.06);
-	border: 1px solid rgba(255, 255, 255, 0.08);
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.06);
 	border-radius: 12px;
-	padding: 1rem 1.25rem;
+	padding: 0;
 	color: #f1f1f1;
-	box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-	backdrop-filter: blur(2px);
-	transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+	box-shadow: 0 6px 20px rgba(2,6,23,0.5);
+	backdrop-filter: blur(4px);
+	transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
+	flex-direction: column;
+	align-items: stretch;
 }
 
 .event-item:hover {
@@ -26,8 +25,8 @@
 }
 
 .event-item h2 {
-	margin: 0 0 0.25rem 0;
-	font-size: 1.1rem;
+	margin: 0 0.25rem 0 0;
+	font-size: 1.15rem;
 }
 
 .event-item p {
@@ -41,36 +40,44 @@
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
+	padding: 0.9rem 1rem 1.1rem 1rem;
+	gap: 0.45rem;
 }
 
 .event-image {
-	flex: 0 0 160px;
-	max-width: 160px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 0.5rem;
+	width:100%;
+	flex:0 0 auto;
+	display:block;
+}
+.event-image img {
+	display:block;
+	width:100%;
+	height:160px;
+	object-fit:cover;
+	border-top-left-radius:12px;
+	border-top-right-radius:12px;
 }
 
-.event-image img {
-	display: block;
-	width: 100%;
-	height: auto;
-	max-height: 120px;
-	object-fit: contain;
-	border-radius: 8px;
+.event-image{
+	position:relative;
 }
+
 
 .view-link {
-	background: #4da3ff;
-	color: #0b1420;
+	position:absolute;
+	top:10px;
+	left:10px;
+	background: rgba(77,163,255,0.95);
+	color: #071425;
 	text-decoration: none;
 	font-weight: 700;
-	padding: 0.55rem 0.9rem;
-	font-size: 0.95rem;
-	border-radius: 10px;
+	padding: 0.45rem 0.7rem;
+	font-size: 0.9rem;
+	border-radius: 8px;
 	display: inline-block;
-	transition: background 0.15s ease, transform 0.15s ease;
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+	z-index:6;
+	box-shadow: 0 6px 14px rgba(11,20,32,0.45);
 }
 
 .view-link:hover {
@@ -80,14 +87,24 @@
 
 @media (max-width: 520px) {
 	.event-item {
-		align-items: flex-start;
-	}
-	.event-image {
-			flex-basis: 120px;
-			max-width: 120px;
+		align-items: stretch;
 	}
 	.event-image img {
-			max-height: 100px;
+		height:140px;
+	}
+}
+
+/* Larger screens: allow 4 columns */
+@media (min-width: 1200px) {
+	.events-list {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+/* Medium screens: ensure 2 columns for narrow tablets */
+@media (max-width: 900px) and (min-width: 521px) {
+	.events-list {
+		grid-template-columns: repeat(2, 1fr);
 	}
 }
 
