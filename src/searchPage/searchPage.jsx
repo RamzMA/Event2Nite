@@ -37,7 +37,7 @@ export default function SearchPage() {
       setLoading(true);
 
       const db = getFirestore(app);
-      const snap = await getDocs(query(collection(db, "events"), limit(200), where("permitted", "==", true)   ));
+      const snap = await getDocs(query(collection(db, "events"), limit(10), where("permitted", "==", true)   ));
 
       const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       setAllEvents(all);

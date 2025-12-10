@@ -1,8 +1,8 @@
 import { useState } from "react";
-import "./register.css";
-import { app } from "../firebase";
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
 import { useNavigate, Link } from "react-router-dom";
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { app } from "../firebase";
+import "./register.css";
 import NavBar from "../components/NavBar";
 
 const auth = getAuth(app);
@@ -20,85 +20,88 @@ function RegisterPage() {
     setError("");
     setSuccess("");
 
+    if (!email || !password || !confirmPassword) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      console.log("User registered:", userCredential.user);
-      setSuccess("Registration successful! Redirecting...");
-      setTimeout(() => navigate("/"), 1500);
+      await createUserWithEmailAndPassword(auth, email, password);
+      setSuccess("Account created. Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
-      console.error("Registration error:", err);
-      if (err.code === "auth/email-already-in-use") {
-        setError("Email already in use.");
-      } else if (err.code === "auth/weak-password") {
-        setError("Password should be at least 6 characters.");
-      } else {
-        setError("Failed to register. Try again later.");
-      }
+      console.error("Register error:", err);
+      setError(err.message || "Failed to register. Please try again.");
     }
   };
 
   return (
     <>
       <NavBar />
+      <div className="auth-page register-bg">
+        <div className="auth-wrapper">
+          <div className="auth-card">
+            <h1 className="auth-title">Create account</h1>
 
-      
-      <div className="register-page">
-        <div className="overAllDiv">
-          <h1>Create an Account</h1>
+            {error && <p className="auth-error">{error}</p>}
+            {success && <p className="auth-success">{success}</p>}
 
-          <div className="register-container">
-            <form onSubmit={handleRegister} className="register-form">
-
-              <div className="inputRow">
-                <label htmlFor="email" className="inputLabel">Email:</label>
+            <form className="auth-form" onSubmit={handleRegister}>
+              <div className="auth-input-row">
+                <label className="auth-label" htmlFor="email">
+                  Email
+                </label>
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="example@example.com"
-                  required
+                  placeholder="you@example.com"
                 />
               </div>
 
-              <div className="inputRow">
-                <label htmlFor="password" className="inputLabel">Password:</label>
+              <div className="auth-input-row">
+                <label className="auth-label" htmlFor="password">
+                  Password
+                </label>
                 <input
                   id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password123"
-                  required
+                  placeholder="Enter a password"
                 />
               </div>
 
-              <div className="inputRow">
-                <label htmlFor="confirmPassword" className="inputLabel">Confirm:</label>
+              <div className="auth-input-row">
+                <label className="auth-label" htmlFor="confirmPassword">
+                  Confirm password
+                </label>
                 <input
                   id="confirmPassword"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter Password"
-                  required
+                  placeholder="Re-enter your password"
                 />
               </div>
 
-              {error && <p className="error-message">{error}</p>}
-              {success && <p className="success-message">{success}</p>}
-
-              <button type="submit" className="register-button">Register</button>
-
-              <p className="login-redirect">
-                Already have an account? <Link to="/login">Login</Link>
-              </p>
+              <button type="submit" className="auth-primary-button">
+                Register
+              </button>
             </form>
+
+            <div className="auth-footer-row">
+              Already have an account?{" "}
+              <Link to="/login" className="auth-link">
+                Log in
+              </Link>
+            </div>
           </div>
         </div>
       </div>

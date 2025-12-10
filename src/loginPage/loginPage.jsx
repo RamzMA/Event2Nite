@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import './loginPage.css';
 import { auth } from '../firebase.js';
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup
+} from 'firebase/auth';
 import { useNavigate, Link } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 
-// Auth persistence is configured globally in firebase.js
-
 function LoginPage() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,23 +27,18 @@ function LoginPage() {
     }
   }, []);
 
-  // Handle Google login
   const googleLogin = async () => {
     const provider = new GoogleAuthProvider();
-
     try {
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      console.log('Google user logged in:', user);
-  navigate('/');
+      console.log('Google user logged in:', result.user);
+      navigate('/');
     } catch (error) {
       console.error('Google login error:', error);
       setError('Google sign-in failed. Please try again.');
     }
   };
 
-  // Handle email/password login
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
@@ -50,7 +47,11 @@ function LoginPage() {
         return;
       }
 
-      const userCredentials = await signInWithEmailAndPassword(auth, email, password);
+      const userCredentials = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
       console.log('User logged in:', userCredentials.user);
 
       if (rememberMe) {
@@ -61,7 +62,7 @@ function LoginPage() {
         localStorage.removeItem('rememberedPassword');
       }
 
-  navigate('/');
+      navigate('/');
     } catch (err) {
       console.error('Login error:', err);
       if (err.code === 'auth/invalid-credential') {
@@ -74,19 +75,19 @@ function LoginPage() {
 
   return (
     <>
-    <NavBar />
-    <div className="loginPageFull">
+      <NavBar />
+      <div className="auth-page login-bg">
+        <div className="auth-wrapper">
+          <div className="auth-card">
+            <h1 className="auth-title">Login</h1>
 
-      {/*  Login content */}
-      <div className="login-page">
-        <div className="overAllDiv">
-          <h1>Login</h1>
-          <div className="login-container">
-            {error && <p className="error-message">{error}</p>}
+            {error && <p className="auth-error">{error}</p>}
 
-            <form onSubmit={handleLogin} className="login-form">
-              <div className="inputRow">
-                <label htmlFor="email" className="inputLabel">Email:</label>
+            <form onSubmit={handleLogin} className="auth-form">
+              <div className="auth-input-row">
+                <label htmlFor="email" className="auth-label">
+                  Email
+                </label>
                 <input
                   id="email"
                   type="email"
@@ -97,8 +98,10 @@ function LoginPage() {
                 />
               </div>
 
-              <div className="inputRow">
-                <label htmlFor="password" className="inputLabel">Password:</label>
+              <div className="auth-input-row">
+                <label htmlFor="password" className="auth-label">
+                  Password
+                </label>
                 <input
                   id="password"
                   type="password"
@@ -109,13 +112,11 @@ function LoginPage() {
                 />
               </div>
 
-              <div className="rememberMe">
-                <label className="rememberMeLabel" htmlFor="remember">
+              <div className="auth-remember-row">
+                <label htmlFor="remember" className="auth-remember-label">
                   <input
                     type="checkbox"
                     id="remember"
-                    className="rememberMeCheckbox"
-                    name="remember"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
                   />
@@ -123,33 +124,49 @@ function LoginPage() {
                 </label>
               </div>
 
-              {/* Login + Forgot password */}
-              <div className="loginAndForget">
-                <button type="submit" className="login-button">Login</button>
-                <Link to="/forgotpassword" className="forgot-link">Forgot Password?</Link>
+              <button type="submit" className="auth-primary-button">
+                Login
+              </button>
+
+              <div className="auth-sub-row">
+                <Link to="/forgotpassword" className="auth-link">
+                  Forgot Password?
+                </Link>
               </div>
             </form>
 
-            {/* Divider */}
-            <div className="divider">
+            <div className="auth-divider">
               <span>OR</span>
             </div>
 
-            {/* Google login */}
-            <div className="social-login">
-              <p>Sign In using your account with</p>
-              <div className="social-buttons">
-                <button type="button" className="social-btn google" onClick={googleLogin}>
+            <div className="auth-social">
+              <p>Sign in using your account with</p>
+              <div className="auth-social-buttons">
+                <button
+                  type="button"
+                  className="auth-secondary-button google"
+                  onClick={googleLogin}
+                >
                   Google
                 </button>
-                <button type="button" className="social-btn guestAccount" onClick={() => navigate('/loggedIn')}>
+                <button
+                  type="button"
+                  className="auth-secondary-button"
+                  onClick={() => navigate('/loggedIn')}
+                >
                   Guest Account
                 </button>
               </div>
             </div>
+
+            <div className="auth-footer-row">
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="auth-link">
+                Register
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </>
   );
