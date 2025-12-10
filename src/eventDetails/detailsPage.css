@@ -80,6 +80,10 @@ button:hover
 }
 .attend-button.attending{ background: linear-gradient(90deg,#f0f4f7,#c4d7df); color:#07323a }
 .attend-button:disabled{ opacity:0.8; cursor:wait }
+.attend-button.full{
+    background: #777;
+    color: #eee;
+}
 .btn-spinner{
     display:inline-block;
     width:14px;height:14px;

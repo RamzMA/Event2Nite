@@ -48,7 +48,10 @@ function DetailsPage() {
     organiser: "",
     organiserName: "",
     genre: "",
-    information: ""
+    eventType: "",
+    information: "",
+    attendees: 0,
+    capacity: null
   });
   const [coords, setCoords] = useState(null); // [lat, lng]
   const [loading, setLoading] = useState(true);
@@ -60,6 +63,13 @@ function DetailsPage() {
   const [deleting, setDeleting] = useState(false);
   const { user } = useAuth();
   const [isAttending, setIsAttending] = useState(false);
+  
+  // derived capacity/attendance helpers
+  const capacity = typeof eventData.capacity === 'number' ? eventData.capacity : null;
+  const attendees = typeof eventData.attendees === 'number' ? eventData.attendees : 0;
+  const hasCapacity = capacity !== null && capacity > 0;
+  const isEventFull = hasCapacity && attendees >= capacity;
+  const remainingSpots = hasCapacity ? Math.max(0, capacity - attendees) : null;
   
   
   //Getting the address
@@ -145,7 +155,9 @@ function DetailsPage() {
             organiser: data?.organiser ?? "",
             organiserName: organiserName,
             eventType: data?.type ?? data?.genre ?? "",
-            information: data?.description ?? ""
+            information: data?.description ?? "",
+            attendees: typeof data?.attendees === 'number' ? data.attendees : 0,
+            capacity: typeof data?.capacity === 'number' ? data.capacity : null
           });
 
           //Will need to split from the coord string
@@ -266,26 +278,62 @@ function DetailsPage() {
         await runTransaction(db, async (t) => {
           const eSnap = await t.get(eventDocRef);
           if (!eSnap.exists()) throw new Error('Event not found');
-          const curr = Number(eSnap.data().attendees ?? 0);
-          t.update(eventDocRef, { attendees: Math.max(0, curr - 1) });
+
+          const data = eSnap.data() || {};
+          const currAttendees = Number(data.attendees ?? 0);
+
+          // only decrement if user is actually marked as attending
+          const attendSnap = await t.get(attendDocRef);
+          if (!attendSnap.exists()) {
+            return; // nothing to do
+          }
+
+          t.update(eventDocRef, { attendees: Math.max(0, currAttendees - 1) });
           t.delete(attendDocRef);
         });
+
         setIsAttending(false);
+        setEventData(prev => ({
+          ...prev,
+          attendees: Math.max(0, (typeof prev.attendees === 'number' ? prev.attendees : 0) - 1)
+        }));
       } else {
-        // add attendance: increment counter and create attending doc
+        // add attendance: capacity-aware increment and create attending doc
         await runTransaction(db, async (t) => {
           const eSnap = await t.get(eventDocRef);
           if (!eSnap.exists()) throw new Error('Event not found');
-          const curr = Number(eSnap.data().attendees ?? 0);
-          t.update(eventDocRef, { attendees: curr + 1 });
+
+          const data = eSnap.data() || {};
+          const currAttendees = Number(data.attendees ?? 0);
+          const cap = typeof data.capacity === 'number' ? data.capacity : null;
+
+          // if already attending in DB, don't double-count
+          const attendSnap = await t.get(attendDocRef);
+          if (attendSnap.exists()) {
+            return;
+          }
+
+          if (cap !== null && cap > 0 && currAttendees >= cap) {
+            throw new Error('EVENT_FULL');
+          }
+
+          t.update(eventDocRef, { attendees: currAttendees + 1 });
           t.set(attendDocRef, { eventId, attendedAt: new Date(), title: eventData.name || '' });
         });
+
         setIsAttending(true);
-        
+        setEventData(prev => ({
+          ...prev,
+          attendees: (typeof prev.attendees === 'number' ? prev.attendees : 0) + 1
+        }));
       }
     } catch (err) {
       console.error('Attendance update failed', err);
-      alert('Failed to update attendance.');
+      if (err && err.message === 'EVENT_FULL') {
+        alert('This event is full. You can no longer join.');
+      } else {
+        alert('Failed to update attendance.');
+      }
     } finally {
     }
   };
@@ -314,12 +362,31 @@ function DetailsPage() {
             <img src={dividerImage} alt="divider"/>
 
             <div>
+              {hasCapacity ? (
+                <p>
+                  Attending: {attendees} / {capacity}
+                  {remainingSpots === 0 ? ' (Full)' : ''}
+                </p>
+              ) : (
+                <p>Attending: {attendees}</p>
+              )}
               <button
-                className={isAttending ? 'attend-button attending' : 'attend-button'}
+                className={
+                  isEventFull && !isAttending
+                    ? 'attend-button full'
+                    : isAttending
+                      ? 'attend-button attending'
+                      : 'attend-button'
+                }
                 onClick={handleAttendToggle}
+                disabled={!isAttending && isEventFull}
                 aria-pressed={isAttending}
               >
-                {isAttending ? 'Stop attending' : 'Attend Event'}
+                {isAttending
+                  ? 'Stop attending'
+                  : isEventFull
+                    ? 'Event Full'
+                    : 'Attend Event'}
               </button>
             </div>
 
