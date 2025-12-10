@@ -24,6 +24,7 @@ import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import dividerImage from '../assets/divider.png';
 import EventMap from '../components/EventMap';
+import { geocodeAddress, parseCoordinates } from '../components/geocodeHelper';
 
 const db = getFirestore(app);
 
@@ -71,23 +72,6 @@ function DetailsPage() {
   const isEventFull = hasCapacity && attendees >= capacity;
   const remainingSpots = hasCapacity ? Math.max(0, capacity - attendees) : null;
   
-  
-  //Getting the address
-  async function geocodeAddress(address) {
-    if (!address) return null;
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
-    try {
-      const res = await fetch(url, { headers: { 'Accept-Language': 'en' }});
-      const json = await res.json();
-      if (json && json.length) {
-        return [parseFloat(json[0].lat), parseFloat(json[0].lon)];
-      }
-    } catch (e) {
-      console.error('Geocode failed', e);
-    }
-    return null;
-  }
-
   // Fetch event details
   useEffect(() => {
     if (!eventId) {
@@ -160,28 +144,13 @@ function DetailsPage() {
             capacity: typeof data?.capacity === 'number' ? data.capacity : null
           });
 
-          //Will need to split from the coord string
-          let coords = data?.coords ?? "";
-          let lat;
-          let lng;
-          const parts = String(coords).split(/[,\s]+/).map(p => p.trim());
-          if (parts.length >= 2)
-          {
-            lat = parseFloat(parts[0]);
-            lng = parseFloat(parts[1]);
-          }
-          
-          //Aqcuireng the data
-          if (lat && lng)
-          {
-            setCoords([parseFloat(lat), parseFloat(lng)]);
-          }
-          else
-          {
-            // fallback: geocode the address/location via Nominatim
+          // Prefer stored coords; fall back to geocoding address if needed
+          const parsedCoords = parseCoordinates(data?.coords);
+          if (parsedCoords) {
+            setCoords(parsedCoords);
+          } else {
             const address = data?.address ?? data?.location ?? "";
-            if (address)
-            {
+            if (address) {
               const g = await geocodeAddress(address);
               if (g) setCoords(g);
             }
