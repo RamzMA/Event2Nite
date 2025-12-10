@@ -1,177 +1,170 @@
-body{
-  font-family: "Neue Plak", -apple-system, "system-ui", Roboto, "Helvetica Neue", Helvetica, Tahoma, Arial, sans-serif;
+/* ---------- SHARED AUTH PAGE STYLING ---------- */
+
+body {
+  font-family: "Neue Plak", -apple-system, system-ui, Roboto, "Helvetica Neue",
+    Helvetica, Tahoma, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
 }
 
-/* Background + layout identical to login */
-.register-page {
-  min-height: 100vh;   
-  height: 100vh;     
-  width: 100vw;       
+/* Fullscreen background + centering */
+.auth-page {
+  min-height: 100vh;
+  width: 100vw;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: url('../assets/loginPageBackground.jpeg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* Wrapper */
-.overAllDiv {
-  color: black;
+/* Register background image (same as login) */
+.register-bg {
+  background-image: url("../assets/loginPageBackground.jpeg");
 }
 
-/* Centered white box identical to login */
-.register-container {
-  background-color: white;
-  padding: 50px 60px;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+/* Inner wrapper that centers card */
+.auth-wrapper {
   width: 100%;
-  max-width: 650px;
+  max-width: 900px;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
-/* Title aligned and matching login */
-.overAllDiv h1 {
-  margin-bottom: 30px;
-  color: black;
-  text-align: center;
-  font-size: 36px;
-  font-weight: 700;
-}
+/* ---------- SHARED AUTH CARD ---------- */
 
-/* Form layout identical */
-.register-form {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
+.auth-card {
+  background-color: #ffffff;
+  padding: 48px 56px;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   width: 100%;
-  margin-bottom: 25px;
-}
-
-.inputRow {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.inputLabel {
-  display: block;
-  text-align: left; 
-  font-weight: 600;
-  font-size: 16px;
-  color: #333;
-}
-
-.inputRow input {
-  width: 100%;
-  padding: 15px 18px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: none;
-  background-color: white;
-  color: black;
-  font-size: 16px;
-  transition: border-color 0.3s ease;
+  max-width: 640px;
   box-sizing: border-box;
 }
 
-.inputRow input:focus {
+/* Title styling */
+.auth-title {
+  margin: 0 0 28px 0;
+  font-size: 36px;
+  font-weight: 700;
+  color: #000000;
+  text-align: left;
+}
+
+/* ---------- FORM LAYOUT ---------- */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.auth-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-label {
+  font-weight: 600;
+  font-size: 15px;
+  color: #333333;
+}
+
+.auth-input-row input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #d0d0d0;
+  font-size: 15px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.auth-input-row input:focus {
   outline: none;
   border-color: #0477f2;
 }
 
-/* Register button identical to login's login button */
-.register-button {
+/* ---------- PRIMARY BUTTON (BLUE) ---------- */
+
+.auth-primary-button {
   width: 100%;
-  padding: 16px;
-  background-color: #0477f2;
-  color: white;
-  border: none;
+  padding: 14px;
+  margin-top: 6px;
   border-radius: 8px;
-  font-size: 18px;
+  border: none;
+  background-color: #0477f2;
+  color: #ffffff;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(4, 119, 242, 0.3);
-  margin-top: 10px;
+  box-shadow: 0 10px 20px rgba(4, 119, 242, 0.35);
+  transition: background-color 0.2s ease, transform 0.1s ease,
+    box-shadow 0.2s ease;
 }
 
-.register-button:hover {
+.auth-primary-button:hover {
   background-color: #0359b8;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(4, 119, 242, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(4, 119, 242, 0.45);
 }
 
-.register-button:active {
+.auth-primary-button:active {
   transform: translateY(0);
+  box-shadow: 0 8px 18px rgba(4, 119, 242, 0.35);
 }
 
-/* Messages */
-.error-message {
-  color: red;
+/* ---------- FOOTER TEXT + LINKS ---------- */
+
+.auth-footer-row {
+  margin-top: 18px;
   font-size: 14px;
   text-align: center;
+  color: #333333;
 }
 
-.success-message {
-  color: green;
-  font-size: 14px;
-  text-align: center;
-}
-
-/* Login redirect section */
-.login-redirect {
-  text-align: center;
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-.login-redirect a {
+.auth-link {
   color: #0477f2;
+  font-weight: 600;
   text-decoration: none;
-  font-weight: bold;
 }
 
-.login-redirect a:hover {
+.auth-link:hover {
   text-decoration: underline;
 }
 
-/*  Navbar */
-.navBar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* ---------- ERRORS & SUCCESS ---------- */
+
+.auth-error {
+  color: #d32f2f;
+  font-size: 14px;
+  margin-bottom: 10px;
+  text-align: center;
 }
 
-.navBarTitle {
-  font-size: 24px;
-  font-weight: bold;
-  margin: 10px 20px;
+.auth-success {
+  color: #2e7d32;
+  font-size: 14px;
+  margin-bottom: 10px;
+  text-align: center;
 }
 
-.navBarButtons {
-  margin-right: 20px;
-}
+/* ---------- RESPONSIVE TWEAKS ---------- */
 
-.navBarButton {
-  border-radius: 0px;
-  height: 80%;
-}
+@media (max-width: 640px) {
+  .auth-card {
+    padding: 32px 20px;
+    border-radius: 12px;
+  }
 
-.navBarButton.left {
-  border-top-left-radius: 8px;
-  border-bottom-left-radius: 8px;
-}
-
-.navBarButton.right {
-  border-top-right-radius: 8px;
-  border-bottom-right-radius: 8px;
-}
-
-.navBarButton.current {
-  background-color: black;
-  color: white;
+  .auth-title {
+    font-size: 28px;
+    text-align: center;
+  }
 }
