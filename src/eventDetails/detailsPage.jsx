@@ -4,6 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import './detailsPage.css';
+import { useAuth } from '../auth/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   getFirestore,
@@ -13,7 +14,9 @@ import {
   query,
   where,
   getDocs,
-  deleteDoc
+  deleteDoc,
+  runTransaction,
+  setDoc
 } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { app } from '../firebase.js';
@@ -21,6 +24,7 @@ import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import dividerImage from '../assets/divider.png';
 import EventMap from '../components/EventMap';
+import { geocodeAddress, parseCoordinates } from '../components/geocodeHelper';
 
 const db = getFirestore(app);
 
@@ -45,7 +49,10 @@ function DetailsPage() {
     organiser: "",
     organiserName: "",
     genre: "",
-    information: ""
+    eventType: "",
+    information: "",
+    attendees: 0,
+    capacity: null
   });
   const [coords, setCoords] = useState(null); // [lat, lng]
   const [loading, setLoading] = useState(true);
@@ -55,23 +62,16 @@ function DetailsPage() {
   // admin state + deleting state
   const [isAdmin, setIsAdmin] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { user } = useAuth();
+  const [isAttending, setIsAttending] = useState(false);
   
-  //Getting the address
-  async function geocodeAddress(address) {
-    if (!address) return null;
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
-    try {
-      const res = await fetch(url, { headers: { 'Accept-Language': 'en' }});
-      const json = await res.json();
-      if (json && json.length) {
-        return [parseFloat(json[0].lat), parseFloat(json[0].lon)];
-      }
-    } catch (e) {
-      console.error('Geocode failed', e);
-    }
-    return null;
-  }
-
+  // derived capacity/attendance helpers
+  const capacity = typeof eventData.capacity === 'number' ? eventData.capacity : null;
+  const attendees = typeof eventData.attendees === 'number' ? eventData.attendees : 0;
+  const hasCapacity = capacity !== null && capacity > 0;
+  const isEventFull = hasCapacity && attendees >= capacity;
+  const remainingSpots = hasCapacity ? Math.max(0, capacity - attendees) : null;
+  
   // Fetch event details
   useEffect(() => {
     if (!eventId) {
@@ -139,31 +139,18 @@ function DetailsPage() {
             organiser: data?.organiser ?? "",
             organiserName: organiserName,
             eventType: data?.type ?? data?.genre ?? "",
-            information: data?.description ?? ""
+            information: data?.description ?? "",
+            attendees: typeof data?.attendees === 'number' ? data.attendees : 0,
+            capacity: typeof data?.capacity === 'number' ? data.capacity : null
           });
 
-          //Will need to split from the coord string
-          let coords = data?.coords ?? "";
-          let lat;
-          let lng;
-          const parts = String(coords).split(/[,\s]+/).map(p => p.trim());
-          if (parts.length >= 2)
-          {
-            lat = parseFloat(parts[0]);
-            lng = parseFloat(parts[1]);
-          }
-          
-          //Aqcuireng the data
-          if (lat && lng)
-          {
-            setCoords([parseFloat(lat), parseFloat(lng)]);
-          }
-          else
-          {
-            // fallback: geocode the address/location via Nominatim
+          // Prefer stored coords; fall back to geocoding address if needed
+          const parsedCoords = parseCoordinates(data?.coords);
+          if (parsedCoords) {
+            setCoords(parsedCoords);
+          } else {
             const address = data?.address ?? data?.location ?? "";
-            if (address)
-            {
+            if (address) {
               const g = await geocodeAddress(address);
               if (g) setCoords(g);
             }
@@ -208,6 +195,26 @@ function DetailsPage() {
     return unsubscribe;
   }, []);
 
+  // check if current user is attending this event
+  useEffect(() => {
+    let mounted = true;
+    async function checkAttending() {
+      if (!user || !eventId) {
+        if (mounted) setIsAttending(false);
+        return;
+      }
+      try {
+        const attendRef = doc(db, 'users', user.uid, 'attending', eventId);
+        const snap = await getDoc(attendRef);
+        if (mounted) setIsAttending(snap.exists());
+      } catch (e) {
+        console.error('Error checking attending status', e);
+      }
+    }
+    checkAttending();
+    return () => { mounted = false };
+  }, [user, eventId]);
+
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this event? This cannot be undone.")) {
       return;
@@ -223,6 +230,80 @@ function DetailsPage() {
       alert('Failed to delete the event.');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleAttendToggle = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    const eventDocRef = doc(db, 'events', eventId);
+    const attendDocRef = doc(db, 'users', user.uid, 'attending', eventId);
+
+    try {
+      if (isAttending) {
+        // remove attendance: decrement counter and delete attending doc
+        await runTransaction(db, async (t) => {
+          const eSnap = await t.get(eventDocRef);
+          if (!eSnap.exists()) throw new Error('Event not found');
+
+          const data = eSnap.data() || {};
+          const currAttendees = Number(data.attendees ?? 0);
+
+          // only decrement if user is actually marked as attending
+          const attendSnap = await t.get(attendDocRef);
+          if (!attendSnap.exists()) {
+            return; // nothing to do
+          }
+
+          t.update(eventDocRef, { attendees: Math.max(0, currAttendees - 1) });
+          t.delete(attendDocRef);
+        });
+
+        setIsAttending(false);
+        setEventData(prev => ({
+          ...prev,
+          attendees: Math.max(0, (typeof prev.attendees === 'number' ? prev.attendees : 0) - 1)
+        }));
+      } else {
+        // add attendance: capacity-aware increment and create attending doc
+        await runTransaction(db, async (t) => {
+          const eSnap = await t.get(eventDocRef);
+          if (!eSnap.exists()) throw new Error('Event not found');
+
+          const data = eSnap.data() || {};
+          const currAttendees = Number(data.attendees ?? 0);
+          const cap = typeof data.capacity === 'number' ? data.capacity : null;
+
+          // if already attending in DB, don't double-count
+          const attendSnap = await t.get(attendDocRef);
+          if (attendSnap.exists()) {
+            return;
+          }
+
+          if (cap !== null && cap > 0 && currAttendees >= cap) {
+            throw new Error('EVENT_FULL');
+          }
+
+          t.update(eventDocRef, { attendees: currAttendees + 1 });
+          t.set(attendDocRef, { eventId, attendedAt: new Date(), title: eventData.name || '' });
+        });
+
+        setIsAttending(true);
+        setEventData(prev => ({
+          ...prev,
+          attendees: (typeof prev.attendees === 'number' ? prev.attendees : 0) + 1
+        }));
+      }
+    } catch (err) {
+      console.error('Attendance update failed', err);
+      if (err && err.message === 'EVENT_FULL') {
+        alert('This event is full. You can no longer join.');
+      } else {
+        alert('Failed to update attendance.');
+      }
+    } finally {
     }
   };
 
@@ -249,7 +330,34 @@ function DetailsPage() {
             <p>{eventData.information}</p>
             <img src={dividerImage} alt="divider"/>
 
-            <button>Attend Event</button>
+            <div>
+              {hasCapacity ? (
+                <p>
+                  Attending: {attendees} / {capacity}
+                  {remainingSpots === 0 ? ' (Full)' : ''}
+                </p>
+              ) : (
+                <p>Attending: {attendees}</p>
+              )}
+              <button
+                className={
+                  isEventFull && !isAttending
+                    ? 'attend-button full'
+                    : isAttending
+                      ? 'attend-button attending'
+                      : 'attend-button'
+                }
+                onClick={handleAttendToggle}
+                disabled={!isAttending && isEventFull}
+                aria-pressed={isAttending}
+              >
+                {isAttending
+                  ? 'Stop attending'
+                  : isEventFull
+                    ? 'Event Full'
+                    : 'Attend Event'}
+              </button>
+            </div>
 
             {isAdmin && (
               <button

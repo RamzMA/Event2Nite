@@ -81,6 +81,12 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
             ) : (
                 sorted.map(event => (
                     <div key={event.id} className="event-item">
+                        <div className="event-image">
+                            <img src={event.imageUrl || eventCardImage} alt={(event.name || 'Event') + ' image'} />
+                            <Link to={`/details/${event.id}`} className="view-link" aria-label={`View event ${event.name || event.title || ''}`}>
+                                View
+                            </Link>
+                        </div>
                         <div className="event-content">
                             <h2>{event.name || event.title || 'Untitled Event'}</h2>
                             <p>
@@ -106,12 +112,6 @@ const EventsList = ({ filters = { sort: 'date-asc', category: 'all' } }) => {
                                     <strong>Date:</strong> {formatDate(event.date)}
                                 </p>
                             )}
-                        </div>
-                        <div className="event-image">
-                            <img src={event.imageUrl || eventCardImage} alt={(event.name || 'Event') + ' image'} />
-                            <Link to={`/details/${event.id}`} className="view-link" aria-label={`View event ${event.name || event.title || ''}`}>
-                                View
-                            </Link>
                         </div>
                     </div>
                 ))

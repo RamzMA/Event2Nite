@@ -1,0 +1,17 @@
+.my-events-page{ min-height:100vh; display:flex; flex-direction:column; background: transparent; }
+.my-events-content{ flex:1 1 auto; display:block; }
+.my-events{ max-width:1100px; margin:2rem auto; padding:0 1rem; color: #eaf2f8 }
+.my-events h1{ font-size:2rem; margin-bottom:1rem }
+.empty{ color: #9aa6b2 }
+.my-events-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem }
+.my-event-card{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); border-radius:12px; overflow:hidden; display:flex; flex-direction:column }
+.my-event-media{ height:140px; background-size:cover; background-position:center }
+.my-event-body{ padding:0.8rem; display:flex; flex-direction:column; gap:0.5rem }
+.muted{ color:#9aa6b2 }
+.small{ font-size:0.9rem }
+.actions{ margin-top:auto; display:flex; gap:0.5rem }
+.btn{ background:transparent; border:1px solid rgba(255,255,255,0.06); color:inherit; padding:0.4rem 0.7rem; border-radius:8px; text-decoration:none }
+.btn-danger{ background:#d9534f; color:white; border:none }
+
+@media (max-width:900px){ .my-events-grid{ grid-template-columns: repeat(2,1fr) } }
+@media (max-width:520px){ .my-events-grid{ grid-template-columns: 1fr } }

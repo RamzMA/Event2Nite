@@ -62,3 +62,38 @@ button:hover
   background-color: #b71c1c;   /* override generic button:hover blue */
   cursor: pointer;
 }
+
+/* Attend button styles */
+.attend-button{
+    margin-top: 12px;
+    background: rgb(0, 0, 0);
+    color: #fff;
+    border:none;
+    padding:0.6em 1.2em;
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+    display:block;
+    width:100%;
+    align-self:stretch;
+    text-align:center;
+}
+.attend-button.attending{ background: linear-gradient(90deg,#f0f4f7,#c4d7df); color:#07323a }
+.attend-button:disabled{ opacity:0.8; cursor:wait }
+.attend-button.full{
+    background: #777;
+    color: #eee;
+}
+.btn-spinner{
+    display:inline-block;
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid rgba(0,0,0,0.08);
+    border-top-color: rgba(0,0,0,0.25);
+    margin-right:8px;
+    vertical-align:middle;
+    animation: spin 0.9s linear infinite;
+}
+@keyframes spin{ to{ transform: rotate(360deg); } }
+.attend-msg{ margin-top:0.5rem; color:var(--muted); font-size:0.95rem }
+
