@@ -235,7 +235,7 @@ function DetailsPage() {
 
   const handleAttendToggle = async () => {
     if (!user) {
-      alert('Please log in to attend events.');
+      navigate('/login');
       return;
     }
     const eventDocRef = doc(db, 'events', eventId);
