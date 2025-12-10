@@ -63,7 +63,7 @@ export default function UserMenu({ user, onLogout }) {
     }
   }, [user, db]);
 
-  const goMyEvents = () => navigate('/myEvents');
+  const goMyEvents = () => navigate('/my-events');
 
   return (
     <div

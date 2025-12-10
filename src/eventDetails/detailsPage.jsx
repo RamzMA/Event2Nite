@@ -4,6 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import './detailsPage.css';
+import { useAuth } from '../auth/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   getFirestore,
@@ -13,7 +14,9 @@ import {
   query,
   where,
   getDocs,
-  deleteDoc
+  deleteDoc,
+  runTransaction,
+  setDoc
 } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { app } from '../firebase.js';
@@ -55,6 +58,9 @@ function DetailsPage() {
   // admin state + deleting state
   const [isAdmin, setIsAdmin] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { user } = useAuth();
+  const [isAttending, setIsAttending] = useState(false);
+  
   
   //Getting the address
   async function geocodeAddress(address) {
@@ -208,6 +214,26 @@ function DetailsPage() {
     return unsubscribe;
   }, []);
 
+  // check if current user is attending this event
+  useEffect(() => {
+    let mounted = true;
+    async function checkAttending() {
+      if (!user || !eventId) {
+        if (mounted) setIsAttending(false);
+        return;
+      }
+      try {
+        const attendRef = doc(db, 'users', user.uid, 'attending', eventId);
+        const snap = await getDoc(attendRef);
+        if (mounted) setIsAttending(snap.exists());
+      } catch (e) {
+        console.error('Error checking attending status', e);
+      }
+    }
+    checkAttending();
+    return () => { mounted = false };
+  }, [user, eventId]);
+
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this event? This cannot be undone.")) {
       return;
@@ -223,6 +249,44 @@ function DetailsPage() {
       alert('Failed to delete the event.');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleAttendToggle = async () => {
+    if (!user) {
+      alert('Please log in to attend events.');
+      return;
+    }
+    const eventDocRef = doc(db, 'events', eventId);
+    const attendDocRef = doc(db, 'users', user.uid, 'attending', eventId);
+
+    try {
+      if (isAttending) {
+        // remove attendance: decrement counter and delete attending doc
+        await runTransaction(db, async (t) => {
+          const eSnap = await t.get(eventDocRef);
+          if (!eSnap.exists()) throw new Error('Event not found');
+          const curr = Number(eSnap.data().attendees ?? 0);
+          t.update(eventDocRef, { attendees: Math.max(0, curr - 1) });
+          t.delete(attendDocRef);
+        });
+        setIsAttending(false);
+      } else {
+        // add attendance: increment counter and create attending doc
+        await runTransaction(db, async (t) => {
+          const eSnap = await t.get(eventDocRef);
+          if (!eSnap.exists()) throw new Error('Event not found');
+          const curr = Number(eSnap.data().attendees ?? 0);
+          t.update(eventDocRef, { attendees: curr + 1 });
+          t.set(attendDocRef, { eventId, attendedAt: new Date(), title: eventData.name || '' });
+        });
+        setIsAttending(true);
+        
+      }
+    } catch (err) {
+      console.error('Attendance update failed', err);
+      alert('Failed to update attendance.');
+    } finally {
     }
   };
 
@@ -249,7 +313,15 @@ function DetailsPage() {
             <p>{eventData.information}</p>
             <img src={dividerImage} alt="divider"/>
 
-            <button>Attend Event</button>
+            <div>
+              <button
+                className={isAttending ? 'attend-button attending' : 'attend-button'}
+                onClick={handleAttendToggle}
+                aria-pressed={isAttending}
+              >
+                {isAttending ? 'Stop attending' : 'Attend Event'}
+              </button>
+            </div>
 
             {isAdmin && (
               <button
