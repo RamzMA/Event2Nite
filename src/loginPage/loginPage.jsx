@@ -149,13 +149,6 @@ function LoginPage() {
                 >
                   Google
                 </button>
-                <button
-                  type="button"
-                  className="auth-secondary-button"
-                  onClick={() => navigate('/loggedIn')}
-                >
-                  Guest Account
-                </button>
               </div>
             </div>
 
